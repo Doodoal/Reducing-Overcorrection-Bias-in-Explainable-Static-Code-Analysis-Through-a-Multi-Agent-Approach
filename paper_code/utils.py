@@ -40,7 +40,6 @@ def construct_prompt(requirement: str, code: str, mode: PromptMode) -> str:
     """
 
     base = (
-        "You are a senior software engineer specializing in code review and requirement conformance.\n\n"
         "Below is a requirement describing what a Python function is expected to do:\n\n"
         f"{requirement}\n\n"
         "And here is the implementation of the function:\n\n"

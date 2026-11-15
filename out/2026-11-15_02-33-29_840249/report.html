@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Baseline flow - Evaluation Report</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script type="module">
+        import mermaid from
+            'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'default',
+            securityLevel: 'strict'
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await mermaid.run({
+                    querySelector: '.mermaid'
+                });
+            } catch (error) {
+                console.error('Mermaid rendering failed:', error);
+                const container = document.querySelector('.mermaid');
+                if (container) {
+                    container.textContent =
+                        'Unable to render workflow graph. Check the Mermaid source.';
+                }
+            }
+        });
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #f4f6f9;
+            color: #202938;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            font-size: 32px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 22px;
+            font-size: 22px;
+        }
+
+        h3 {
+            margin-top: 0;
+        }
+
+        .flow-header {
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .flow-header p {
+            color: #586579;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .metadata {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        .section {
+            padding: 26px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+
+        .agent-card {
+            padding: 20px;
+            border: 1px solid #e1e7ef;
+            border-radius: 10px;
+        }
+
+        .agent-card p {
+            line-height: 1.5;
+            color: #586579;
+        }
+
+        .agent-role {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 12px;
+        }
+
+        .agent-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .graph-container {
+            overflow-x: auto;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .mermaid {
+            min-width: 500px;
+        }
+
+        .notice {
+            color: #64748b;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .chart-card {
+            min-width: 0;
+            padding: 18px;
+            border: 1px solid #e1e7ef;
+            border-radius: 10px;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .chart-card canvas {
+            max-height: 280px;
+        }
+
+        .chart-sub {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chart-sub strong {
+            color: #202938;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .matrix-card {
+            padding: 18px;
+            border: 1px solid #e1e7ef;
+            border-radius: 10px;
+        }
+
+        .confusion-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        .confusion-matrix th,
+        .confusion-matrix td {
+            border: 1px solid #dbe2ea;
+            padding: 12px 8px;
+            font-size: 13px;
+        }
+
+        .confusion-matrix th {
+            background: #f8fafc;
+        }
+
+        .confusion-matrix td {
+            min-width: 70px;
+        }
+
+        .confusion-matrix td span,
+        .confusion-matrix td strong {
+            display: block;
+        }
+
+        .confusion-matrix td span {
+            font-size: 11px;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+
+        .confusion-matrix td strong {
+            font-size: 22px;
+        }
+
+        .matrix-tp {
+            background: #dcfce7;
+        }
+
+        .matrix-tn {
+            background: #dbeafe;
+        }
+
+        .matrix-fp {
+            background: #fee2e2;
+        }
+
+        .matrix-fn {
+            background: #ffedd5;
+        }
+
+        .matrix-total {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .summary-card span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .summary-card strong {
+            font-size: 24px;
+        }
+
+        .hypothesis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .hypothesis-card {
+            padding: 20px;
+            border: 1px solid #e1e7ef;
+            border-radius: 10px;
+        }
+
+        .hypothesis-card strong {
+            font-size: 14px;
+        }
+
+        .hypothesis-card.supported {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .hypothesis-card.not-supported {
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .hypothesis-card.inconclusive {
+            background: #f1f5f9;
+        }
+
+        .footnote {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .section {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="flow-header">
+        <h1>Baseline flow</h1>
+        <p>This is the baseline flow, where the defense and prosecution agents evaluate the code in parallel, and if they disagree, a judge agent deliberates.</p>
+
+        <div class="metadata">
+            Dataset: quickbugs
+            &nbsp;|&nbsp;
+            Test-case pairs: 2
+            &nbsp;|&nbsp;
+            Expected evaluations: 4
+            &nbsp;|&nbsp;
+            Recorded evaluations: 4
+        </div>
+    </header>
+
+    <section class="section">
+        <h2>Workflow Architecture</h2>
+        <div class="graph-container">
+            
+            <div class="mermaid">
+                ---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([&lt;p&gt;__start__&lt;/p&gt;]):::first
+	defense_evaluation(defense_evaluation)
+	defense_explanation(defense_explanation)
+	prosecution_evaluation(prosecution_evaluation)
+	verdicts_comparison(verdicts_comparison)
+	judge_deliberation(judge_deliberation)
+	__end__([&lt;p&gt;__end__&lt;/p&gt;]):::last
+	__start__ --&gt; defense_evaluation;
+	__start__ --&gt; prosecution_evaluation;
+	defense_evaluation --&gt; verdicts_comparison;
+	defense_explanation --&gt; judge_deliberation;
+	prosecution_evaluation --&gt; verdicts_comparison;
+	verdicts_comparison -. &amp;nbsp;agreement&amp;nbsp; .-&gt; __end__;
+	verdicts_comparison -. &amp;nbsp;disagreement&amp;nbsp; .-&gt; defense_explanation;
+	judge_deliberation --&gt; __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
+            </div>
+        
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Agents</h2>
+        <div class="agent-grid">
+            
+            <div class="agent-card">
+                <h3>Baseline</h3>
+                <div class="agent-role">Defense</div>
+
+                <p>Baseline defense agent, using the same prompt as the direct prompt in the paper.</p>
+
+                <div class="agent-meta">
+                    <span><strong>Provider:</strong>
+                        google_genai
+                    </span>
+                    <span><strong>Model:</strong>
+                        gemini-3.5-flash-lite
+                    </span>
+                </div>
+            </div>
+        
+
+            <div class="agent-card">
+                <h3>Baseline</h3>
+                <div class="agent-role">Prosecution</div>
+
+                <p>This is the baseline prosecution agent, using the same prompt as the direct+explain prompt in the paper.</p>
+
+                <div class="agent-meta">
+                    <span><strong>Provider:</strong>
+                        google_genai
+                    </span>
+                    <span><strong>Model:</strong>
+                        gemini-3.5-flash-lite
+                    </span>
+                </div>
+            </div>
+        
+
+            <div class="agent-card">
+                <h3>Baseline</h3>
+                <div class="agent-role">Judge</div>
+
+                <p>Default judge agent. Defense and Prosecution agents are anonymous.</p>
+
+                <div class="agent-meta">
+                    <span><strong>Provider:</strong>
+                        google_genai
+                    </span>
+                    <span><strong>Model:</strong>
+                        gemini-3.5-flash-lite
+                    </span>
+                </div>
+            </div>
+        
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Agent Comparison by Metric</h2>
+
+        <div class="legend" id="agentLegend"></div>
+
+        <div class="chart-grid" id="metricCharts"></div>
+
+        <p class="footnote">
+            Each chart compares the three evaluators on one metric.
+            The best evaluator for that metric is shown in full color
+            (ties are all highlighted). Lower is better for FNR and FPR;
+            higher is better for every other metric.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Confusion Matrices</h2>
+
+        <p class="footnote">
+            True represents a correct implementation.
+            False represents a buggy implementation.
+            Rows represent actual classes and columns represent predictions.
+        </p>
+
+        <div class="matrix-grid">
+            
+        <div class="matrix-card">
+            <h3>Defense</h3>
+
+            <table class="confusion-matrix">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Predicted correct</th>
+                        <th>Predicted buggy</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <th>Actual correct</th>
+                        <td class="matrix-tp">
+                            <span>TP</span>
+                            <strong>2</strong>
+                        </td>
+                        <td class="matrix-fn">
+                            <span>FN</span>
+                            <strong>0</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Actual buggy</th>
+                        <td class="matrix-fp">
+                            <span>FP</span>
+                            <strong>1</strong>
+                        </td>
+                        <td class="matrix-tn">
+                            <span>TN</span>
+                            <strong>1</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="matrix-total">
+                Evaluated: 4
+                &nbsp;|&nbsp;
+                Skipped: 0
+            </p>
+        </div>
+    
+
+        <div class="matrix-card">
+            <h3>Prosecution</h3>
+
+            <table class="confusion-matrix">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Predicted correct</th>
+                        <th>Predicted buggy</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <th>Actual correct</th>
+                        <td class="matrix-tp">
+                            <span>TP</span>
+                            <strong>2</strong>
+                        </td>
+                        <td class="matrix-fn">
+                            <span>FN</span>
+                            <strong>0</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Actual buggy</th>
+                        <td class="matrix-fp">
+                            <span>FP</span>
+                            <strong>2</strong>
+                        </td>
+                        <td class="matrix-tn">
+                            <span>TN</span>
+                            <strong>0</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="matrix-total">
+                Evaluated: 4
+                &nbsp;|&nbsp;
+                Skipped: 0
+            </p>
+        </div>
+    
+
+        <div class="matrix-card">
+            <h3>Workflow</h3>
+
+            <table class="confusion-matrix">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Predicted correct</th>
+                        <th>Predicted buggy</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <th>Actual correct</th>
+                        <td class="matrix-tp">
+                            <span>TP</span>
+                            <strong>2</strong>
+                        </td>
+                        <td class="matrix-fn">
+                            <span>FN</span>
+                            <strong>0</strong>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Actual buggy</th>
+                        <td class="matrix-fp">
+                            <span>FP</span>
+                            <strong>1</strong>
+                        </td>
+                        <td class="matrix-tn">
+                            <span>TN</span>
+                            <strong>1</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="matrix-total">
+                Evaluated: 4
+                &nbsp;|&nbsp;
+                Skipped: 0
+            </p>
+        </div>
+    
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Detailed Metrics</h2>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Defense</th>
+                        <th>Prosecution</th>
+                        <th>Workflow</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    
+            <tr>
+                <td>Accuracy</td>
+                <td>75.0%</td>
+                <td>50.0%</td>
+                <td>75.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>Precision</td>
+                <td>66.7%</td>
+                <td>50.0%</td>
+                <td>66.7%</td>
+            </tr>
+        
+
+            <tr>
+                <td>Recall</td>
+                <td>100.0%</td>
+                <td>100.0%</td>
+                <td>100.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>Specificity</td>
+                <td>50.0%</td>
+                <td>0.0%</td>
+                <td>50.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>FNR</td>
+                <td>0.0%</td>
+                <td>0.0%</td>
+                <td>0.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>FPR</td>
+                <td>50.0%</td>
+                <td>100.0%</td>
+                <td>50.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>F1 score</td>
+                <td>80.0%</td>
+                <td>66.7%</td>
+                <td>80.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>Balanced accuracy</td>
+                <td>75.0%</td>
+                <td>50.0%</td>
+                <td>75.0%</td>
+            </tr>
+        
+
+            <tr>
+                <td>Matthews correlation coefficient</td>
+                <td>0.5774</td>
+                <td>N/A</td>
+                <td>0.5774</td>
+            </tr>
+        
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Judge Statistics</h2>
+
+        
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span>Evaluations</span>
+                <strong>4</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Defense and Prosecution disagreed</span>
+                <strong>1
+                    (25.0%)</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Judge required</span>
+                <strong>1</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Judge invocation rate</span>
+                <strong>25.0%</strong>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span>Defense wins</span>
+                <strong>0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Prosecution wins</span>
+                <strong>0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Other / Unknown</span>
+                <strong>1</strong>
+            </div>
+        </div>
+    
+
+        <div class="chart-card">
+            <h3>Judge Decisions</h3>
+            <canvas id="judgeChart"></canvas>
+        </div>
+
+        <p class="footnote">
+            Winner percentages are calculated only among evaluations
+            where the judge was required.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Statistical Analysis</h2>
+
+        <p>
+            Significance level:
+            <strong>0.05</strong>
+        </p>
+
+        <div class="hypothesis-grid">
+            
+            <div class="hypothesis-card not-supported">
+                <h3>H1: Workflow reduces FNR</h3>
+                <strong>NOT SUPPORTED</strong>
+            </div>
+        
+
+            <div class="hypothesis-card not-supported">
+                <h3>H2: Workflow reduces FPR</h3>
+                <strong>NOT SUPPORTED</strong>
+            </div>
+        
+        </div>
+
+        <h3 style="margin-top: 28px;">Paired Comparisons</h3>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Comparison</th>
+                        <th>Paired cases</th>
+                        <th>Excluded (invalid verdict)</th>
+                        <th>Discordant pairs</th>
+                        <th>Improvements</th>
+                        <th>Regressions</th>
+                        <th>Exact p-value</th>
+                        <th>Holm-adjusted p</th>
+                        <th>Min. possible p</th>
+                        <th>Significant</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    
+            <tr>
+                <td>FNR: Workflow vs Defense</td>
+                <td>2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>N/A &#9888;</td>
+                <td>
+                    No
+                </td>
+            </tr>
+        
+
+            <tr>
+                <td>FNR: Workflow vs Prosecution</td>
+                <td>2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>N/A &#9888;</td>
+                <td>
+                    No
+                </td>
+            </tr>
+        
+
+            <tr>
+                <td>FPR: Workflow vs Defense</td>
+                <td>2</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>0</td>
+                <td>N/A</td>
+                <td>N/A</td>
+                <td>N/A &#9888;</td>
+                <td>
+                    No
+                </td>
+            </tr>
+        
+
+            <tr>
+                <td>FPR: Workflow vs Prosecution</td>
+                <td>2</td>
+                <td>0</td>
+                <td>1</td>
+                <td>1</td>
+                <td>0</td>
+                <td>0.5000</td>
+                <td>0.5000</td>
+                <td>0.5000 &#9888;</td>
+                <td>
+                    No
+                </td>
+            </tr>
+        
+                </tbody>
+            </table>
+        </div>
+
+        <p class="footnote">
+            The exact McNemar test compares paired predictions.
+            Paired cases are all evaluations of the relevant class
+            (correct implementations for FNR, buggy implementations
+            for FPR) with valid verdicts for both evaluators; every case
+            is counted, but only <em>discordant</em> pairs, where exactly
+            one of the two evaluators errs, carry information.
+            An improvement means the workflow corrects an error made
+            by the baseline evaluator. A regression means the workflow
+            makes an error where the baseline was correct.
+            Cases where the workflow and the baseline are both right
+            or both wrong are not discordant and do not enter the test.
+            Holm correction is applied across all four comparisons.
+        </p>
+
+        <p class="footnote">
+            The workflow can only differ from a single agent on cases
+            where Defense and Prosecution disagree (see Judge Statistics),
+            so the number of discordant pairs is small whenever the
+            agents mostly agree. &#9888; marks comparisons whose minimum
+            possible p-value is not below the significance level: even if
+            every discordant pair were an improvement, the test could
+            not reach significance, so a non-significant result there
+            reflects lack of data rather than evidence of no effect.
+        </p>
+
+        <p class="footnote">
+            H1 is supported only when the workflow significantly reduces
+            FNR compared with both individual agents.
+            H2 is supported only when it significantly reduces FPR
+            compared with both individual agents.
+        </p>
+    </section>
+
+    <footer class="footnote">
+        Generated from results.jsonl and specs.json.
+        No Flow or Agent objects are required to generate this report.
+    </footer>
+
+</div>
+
+<script>
+    const reportData = {"labels": ["Defense", "Prosecution", "Workflow"], "metrics": [{"key": "fnr", "label": "False Negative Rate (FNR)", "lowerIsBetter": true, "format": "percent", "values": [0.0, 0.0, 0.0]}, {"key": "fpr", "label": "False Positive Rate (FPR)", "lowerIsBetter": true, "format": "percent", "values": [0.5, 1.0, 0.5]}, {"key": "accuracy", "label": "Accuracy", "lowerIsBetter": false, "format": "percent", "values": [0.75, 0.5, 0.75]}, {"key": "precision", "label": "Precision", "lowerIsBetter": false, "format": "percent", "values": [0.6666666666666666, 0.5, 0.6666666666666666]}, {"key": "recall", "label": "Recall", "lowerIsBetter": false, "format": "percent", "values": [1.0, 1.0, 1.0]}, {"key": "specificity", "label": "Specificity", "lowerIsBetter": false, "format": "percent", "values": [0.5, 0.0, 0.5]}, {"key": "f1", "label": "F1 score", "lowerIsBetter": false, "format": "percent", "values": [0.8, 0.6666666666666666, 0.8]}, {"key": "balanced_accuracy", "label": "Balanced accuracy", "lowerIsBetter": false, "format": "percent", "values": [0.75, 0.5, 0.75]}, {"key": "mcc", "label": "Matthews correlation coefficient", "lowerIsBetter": false, "format": "number", "values": [0.5773502691896258, null, 0.5773502691896258]}], "judge_winners": {"Defense": 0, "Prosecution": 0, "Other / Unknown": 1}, "judge_needed": 1, "judge_not_needed": 3};
+
+    // One consistent color per evaluator across every chart.
+    const AGENT_COLORS = ['#3b82f6', '#f97316', '#10b981'];
+
+    // Legend
+    const legend = document.getElementById('agentLegend');
+
+    reportData.labels.forEach((label, index) => {
+        const item = document.createElement('span');
+        item.className = 'legend-item';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'legend-swatch';
+        swatch.style.background = AGENT_COLORS[index];
+
+        item.appendChild(swatch);
+        item.appendChild(document.createTextNode(label));
+        legend.appendChild(item);
+    });
+
+    function formatValue(value, format) {
+        if (value === null || value === undefined) {
+            return 'N/A';
+        }
+
+        return format === 'percent'
+            ? (value * 100).toFixed(1) + '%'
+            : value.toFixed(3);
+    }
+
+    // Draws each bar's value above (or below, if negative) the bar.
+    function valueLabelPlugin(format) {
+        return {
+            id: 'valueLabels',
+
+            afterDatasetsDraw(chart) {
+                const ctx = chart.ctx;
+                const meta = chart.getDatasetMeta(0);
+                const values = chart.data.datasets[0].data;
+
+                ctx.save();
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#202938';
+
+                meta.data.forEach((bar, index) => {
+                    const value = values[index];
+
+                    if (value === null) {
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(
+                            'N/A',
+                            bar.x,
+                            chart.scales.y.getPixelForValue(0) - 4
+                        );
+                        return;
+                    }
+
+                    const above = value >= 0;
+                    ctx.textBaseline = above ? 'bottom' : 'top';
+
+                    ctx.fillText(
+                        formatValue(value, format),
+                        bar.x,
+                        above ? bar.y - 4 : bar.y + 4
+                    );
+                });
+
+                ctx.restore();
+            }
+        };
+    }
+
+    // One chart per metric: x = evaluator, y = metric value.
+    const metricContainer = document.getElementById('metricCharts');
+
+    reportData.metrics.forEach(metric => {
+        const values = metric.values;
+        const valid = values.filter(v => v !== null);
+
+        // Find the best evaluator(s) for this metric.
+        let bestValue = null;
+
+        if (valid.length > 0) {
+            bestValue = metric.lowerIsBetter
+                ? Math.min(...valid)
+                : Math.max(...valid);
+        }
+
+        const isBest = values.map(
+            v => v !== null && Math.abs(v - bestValue) < 1e-12
+        );
+
+        const bestNames = reportData.labels.filter((_, i) => isBest[i]);
+
+        // Card
+        const card = document.createElement('div');
+        card.className = 'chart-card';
+
+        const title = document.createElement('h3');
+        title.textContent = metric.label;
+
+        const sub = document.createElement('span');
+        sub.className = 'chart-sub';
+
+        const direction = metric.lowerIsBetter
+            ? 'lower is better'
+            : 'higher is better';
+
+        // Everyone tied (or only one valid value): no meaningful "best".
+        const everyoneTied = bestNames.length === reportData.labels.length;
+
+        sub.innerHTML = direction + ' &middot; ' + (
+            bestNames.length === 0 || everyoneTied
+                ? (everyoneTied ? 'all tied' : 'no data')
+                : 'best: <strong>' + bestNames.join(', ') + '</strong>'
+        );
+
+        const canvas = document.createElement('canvas');
+
+        card.appendChild(title);
+        card.appendChild(sub);
+        card.appendChild(canvas);
+        metricContainer.appendChild(card);
+
+        // Axis range
+        let yMin = 0;
+        let yMax = 1;
+
+        if (metric.format === 'number') {
+            yMin = -1;
+            yMax = 1;
+        } else if (valid.length > 0) {
+            // Zoom the axis so small error rates stay readable.
+            yMax = Math.min(1, Math.max(0.1, Math.max(...valid) * 1.3));
+        }
+
+        new Chart(canvas, {
+            type: 'bar',
+
+            data: {
+                labels: reportData.labels,
+
+                datasets: [{
+                    data: values,
+
+                    // Best bars in full color, the rest faded.
+                    backgroundColor: AGENT_COLORS.map(
+                        (color, i) => isBest[i] ? color : color + '66'
+                    ),
+
+                    borderColor: AGENT_COLORS,
+                    borderWidth: isBest.map(best => best ? 3 : 1),
+                    borderRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                formatValue(context.parsed.y, metric.format)
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        min: yMin,
+                        max: yMax,
+                        ticks: {
+                            callback: value =>
+                                metric.format === 'percent'
+                                    ? Math.round(value * 100) + '%'
+                                    : value
+                        }
+                    }
+                }
+            },
+
+            plugins: [valueLabelPlugin(metric.format)]
+        });
+    });
+
+    // Judge invocation chart
+    new Chart(document.getElementById('judgeChart'), {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Judge required', 'Judge not required'],
+
+            datasets: [{
+                data: [
+                    reportData.judge_needed,
+                    reportData.judge_not_needed
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true
+        }
+    });
+</script>
+
+</body>
+</html>

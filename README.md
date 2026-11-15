@@ -1,123 +1,204 @@
-# Uncovering-Prompt-Induced-Bias-and-Explanation-Failures-in-LLM-Based-Code-Conformance-Judgement.
+# Set up Guide
 
-This repository contains code to reproduce experiments from our paper on **LLM requirement–code conformance judgement** and the proposed **Fix-guided Verification Filter** to mitigate *over-correction* under rationale+fix prompting.
-
-> **Important:** Configure keys via environment variables or a local `.env` file.
-
----
-
-## Repository structure
-
-- `main.py` – baseline runner (Direct / Direct+Explain / Full) with **resume JSONL** logging.
-- `full_mitigation_framework.py` – single-model **Full+Filter** pipeline.
-- `run_full_mitigation_batch.py` – runs **Full+Filter** for a list of models sequentially.
-- `model.py` – provider wrappers (OpenAI / Gemini / Anthropic / OpenRouter).
-- `utils.py` – dataset loading, prompt construction, verdict parsing.
-- `prepare_buggy_mbpp_dataset.py` – dataset preparation utility for paired MBPP.
-- `prepare_quixbugs_buggy_solutions.py` – dataset preparation utility for paired QuixBugs.
-- `factory.py` – small helper to build model wrappers by name.
-
----
-
-## Installation
-
+## Activate environment (If not already done by your IDE!)
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+```
+
+## Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-(Optional) load environment variables from a `.env` file:
+## Run default experiment
+```python
+python main.py
 
-```bash
-cp .env.example .env
-# edit .env
 ```
 
----
+# IMPORTANT NOTES
 
-## API keys / environment variables
+- The `extract_boolean` function in utils needs more work (it's currently crashing on some valid inputs...)
+- To create a new variation of Agent, create a subclass of said agent IN ANOTHER FILE. See example below with Defense agent:
+    ```python
+    from defense.base import DefenseAgent
 
-Set the following variables depending on the models you run:
+    class DefenseAgentWithSystemPrompt(DefenseAgent):
+        name = "BaselineDefense Agent with System Prompt"
+        description = (
+            "Baseline defense agent with a system prompt that instructs the agent to provide a detailed explanation of its verdict."
+        )
 
-- `OPENAI_API_KEY` (OpenAI + also used for GPT-4o augmentation in the filter)
-- `GOOGLE_API_KEY` (Gemini)
-- `ANTHROPIC_API_KEY` (Claude)
-- `OPENROUTER_API_KEY` (OpenRouter for Llama/Mistral)
+        system_prompt = (
+            "You are a defense agent tasked with evaluating code against a requirement. "
+            "Your goal is to provide a verdict and an explanation for your decision. "
+            "Be thorough and detailed in your analysis, "
+            "referring to particular lines, conditions, or behaviors. "
+            "If the code meets the requirement, explain why. "
+            "If it does not, explain why not."
+        )
+    ```
+- To create a new variation of Flow, create a subclass of Flow (found in `flows/base.py`). Then change the `build_graph` function to change the flow. You do not need to touch something else.
 
-You may use a `.env` file locally; **do not commit it**.
 
----
+# Documentation (AI-Generated from this point onwards)
 
-## Expected dataset format
 
-The runners expect a **paired** dataset where each task has:
+## Project structure
 
-- `task_id`
-- a natural-language requirement in `text` (or `prompt` / `requirement`)
-- optional `declaration` (function signature)
-- `canonical_solution` (correct implementation)
-- `buggy_solution` (bug-injected implementation)
-- optional `test` and `example_test` fields (used by `full_mitigation_framework.py`)
+| Path | Purpose |
+| --- | --- |
+| `main.py` | Configures the default agents and starts a batch evaluation |
+| `agent.py` | Shared model and prompt-chain functionality |
+| `defense/` | Defense-agent implementations |
+| `prosecution/` | Prosecution-agent implementations |
+| `judge/` | Judge-agent implementations |
+| `flows/` | LangGraph workflows connecting the agents |
+| `evaluation.py` | Dataset loading, concurrent execution, retries, and JSONL output |
+| `report_generator.py` | Metrics and HTML report generation |
+| `models.py` | Supported model-provider configurations |
+| `dataset/` | Datasets and dataset utilities |
+| `paper_code/` | Supporting scripts and experiment implementations |
 
-All scripts accept `--dataset` as `.json` or `.jsonl`.
+## Setup
 
----
-
-## Baseline experiments (no filter)
-
-Run multiple models and prompt modes, with automatic resume:
-
-```bash
-python main.py \
-  --dataset path/to/humanevalbugs.jsonl \
-  --benchmark humaneval \
-  --out_dir outputs/humaneval \
-  --models gpt-4o gemini-2.0-flash claude-haiku-4-5 meta-llama/llama-3.1-8b-instruct mistralai/mistral-small-3.2-24b-instruct \
-  --prompt_modes direct direct_explain full \
-  --continue_on_error
-```
-
-Outputs:
-- `outputs/<benchmark>/<benchmark>__<model>__baseline.jsonl` (append-only checkpoint)
-- `outputs/<benchmark>/<benchmark>__<model>__baseline.json` (final array)
-
----
-
-## Full+Filter for a single model
+Create and activate a virtual environment, then install the pinned
+dependencies:
 
 ```bash
-python full_mitigation_framework.py \
-  --dataset path/to/mbpp_buggy_solutions.jsonl \
-  --benchmark mbpp \
-  --model gpt-4o \
-  --out outputs/mbpp/mbpp__gpt-4o__full_filtered.json \
-  --enable_filter \
-  --enable_aug \
-  --aug_cache outputs/mbpp/aug_cache_mbpp.jsonl \
-  --n_aug 12 \
-  --max_rounds 2
+python -m venv .venv
 ```
 
-The script logs a checkpoint next to `--out` (same name with `.jsonl`).
-If the process is interrupted, re-running the exact command will resume.
+On Windows PowerShell:
 
----
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-## Full+Filter for all five models (batch)
+On macOS or Linux:
 
 ```bash
-python run_full_mitigation_batch.py \
-  --dataset path/to/mbpp_buggy_solutions.jsonl \
-  --benchmark mbpp \
-  --out_dir outputs/mbpp \
-  --enable_filter \
-  --enable_aug \
-  --aug_cache outputs/mbpp/aug_cache_mbpp.jsonl \
-  --n_aug 12 \
-  --max_rounds 2 \
-  --continue_on_error
+source .venv/bin/activate
 ```
 
-Each model writes its own resume-safe JSONL checkpoint in `--out_dir`.
+```bash
+pip install -r requirements.txt
+```
+
+## Configure a model provider
+
+The project loads environment variables through `python-dotenv`. Create a
+`.env` file in the repository root and provide the model name and API key for
+the provider selected in `main.py`.
+
+For the default Gemini configuration:
+
+```dotenv
+GOOGLE_MODEL_NAME=gemini-2.0-flash
+GOOGLE_API_KEY=your-api-key
+```
+
+Other configured providers use the same pattern:
+
+```dotenv
+OPENAI_MODEL_NAME=your-model
+OPENAI_API_KEY=your-api-key
+ANTHROPIC_MODEL_NAME=your-model
+ANTHROPIC_API_KEY=your-api-key
+MISTRAL_MODEL_NAME=your-model
+MISTRAL_API_KEY=your-api-key
+DEEPSEEK_MODEL_NAME=your-model
+DEEPSEEK_API_KEY=your-api-key
+```
+
+Do not commit `.env` files or API keys. The provider must also be installed
+and supported by the dependencies in `requirements.txt`.
+
+## Run an experiment
+
+The default entry point expects `test.jsonl` in the repository root and uses
+the `quickbugs` dataset label:
+
+```bash
+python main.py
+```
+
+Each dataset record must contain at least:
+
+```json
+{
+  "task_id": "example-1",
+  "prompt": "Return the largest number in a list.",
+  "canonical_solution": "def largest(values): ...",
+  "buggy_solution": "def largest(values): ...",
+  "bug_type": "incorrect comparison"
+}
+```
+
+For every record, the evaluator runs two jobs: one with the canonical
+implementation, whose expected verdict is `true`, and one with the buggy
+implementation, whose expected verdict is `false`.
+
+The batch runner limits concurrency and retries temporary provider failures.
+The values configured in `main.py` are:
+
+- `max_workers=3`: maximum number of active worker threads
+- `max_in_flight=6`: maximum number of submitted unfinished jobs
+- `max_attempts=2`: maximum attempts per evaluation
+
+## Outputs
+
+Each batch creates a timestamped directory under `out/`. Successful
+evaluations are written to `results.jsonl`; failed jobs are recorded in
+`skipped.jsonl`. The run also saves report metadata and, when there is at
+least one successful evaluation, an HTML report.
+
+The report includes confusion-matrix counts and classification metrics such
+as accuracy, precision, recall, F1, balanced accuracy, MCC, false-positive
+rate, and false-negative rate.
+
+## Customize agents
+
+Create a subclass in a separate file rather than modifying a baseline agent
+directly. Override prompts or agent-specific parsing as needed:
+
+```python
+from defense.base import DefenseAgent
+
+
+class DefenseAgentWithSystemPrompt(DefenseAgent):
+    name = "Defense agent with system prompt"
+    description = "A defense agent that provides a detailed explanation."
+    system_prompt = (
+        "Evaluate the implementation carefully and explain the evidence "
+        "for your verdict."
+    )
+```
+
+Instantiate the custom agent in `main.py` and pass it to `Flow`.
+
+## Customize workflows
+
+To create a workflow variation, subclass `Flow` from `flows/base.py` and
+override `build_graph`. The workflow passes data between nodes through the
+`AgentState` typed dictionary, so new nodes should preserve the fields used
+by downstream nodes.
+
+The baseline flow is:
+
+1. Defense and prosecution evaluate the code in parallel.
+2. Their verdicts are compared.
+3. Matching verdicts finish the evaluation.
+4. Conflicting verdicts trigger a defense explanation and judge deliberation.
+
+## Known limitations
+
+- `utils.extract_boolean` / `extract_boolean_response` still needs more robust
+  handling for some valid model responses.
+- The default script assumes `test.jsonl` is present in the repository root.
+- Model output parsing depends on agents following the requested `YES`/`NO`
+  response format.
+
 
