@@ -158,11 +158,12 @@
 
         .agent-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
             gap: 18px;
         }
 
         .agent-card {
+            min-width: 0;
             padding: 20px;
             border: 1px solid #e1e7ef;
             border-radius: 10px;
@@ -186,6 +187,61 @@
             gap: 8px;
             font-size: 13px;
             color: #475569;
+        }
+
+        .prompts {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .prompt-block {
+            border: 1px solid #e1e7ef;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 13px;
+        }
+
+        .prompt-block summary {
+            cursor: pointer;
+            padding: 9px 12px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        .prompt-size {
+            margin-left: 8px;
+            font-weight: normal;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .prompt-text {
+            margin: 0;
+            padding: 12px;
+            max-height: 360px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border-top: 1px solid #e1e7ef;
+            background: white;
+            font-family: Consolas, Menlo, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #1e293b;
+        }
+
+        .prompt-missing {
+            padding: 9px 12px;
+            color: #64748b;
+        }
+
+        .prompt-missing span {
+            font-weight: bold;
+            color: #334155;
         }
 
         .graph-container {
@@ -523,21 +579,21 @@
             <div class="agent-chip">
                 <span class="chip-role">Defense</span>
                 <strong>Baseline</strong>
-                <span class="chip-model">gemini-3.1-flash-lite</span>
+                <span class="chip-model">gemini-3.5-flash-lite</span>
             </div>
         
 
             <div class="agent-chip">
                 <span class="chip-role">Prosecution</span>
                 <strong>Baseline</strong>
-                <span class="chip-model">gemini-3.1-flash-lite</span>
+                <span class="chip-model">gemini-3.5-flash-lite</span>
             </div>
         
 
             <div class="agent-chip">
                 <span class="chip-role">Judge</span>
                 <strong>Baseline</strong>
-                <span class="chip-model">gemini-3.1-flash-lite</span>
+                <span class="chip-model">gemini-3.5-flash-lite</span>
             </div>
         
         </div>
@@ -546,31 +602,31 @@
             
             <div class="glance-item">
                 <span>Ran on</span>
-                <strong>Sun, Nov 15, 2026 at 03:08:40 UTC-05:00</strong>
+                <strong>Sun, Nov 15, 2026 at 18:17:26</strong>
             </div>
         
 
             <div class="glance-item">
                 <span>Total runtime</span>
-                <strong>33.8s</strong>
+                <strong>Not recorded</strong>
             </div>
         
 
             <div class="glance-item">
                 <span>Dataset</span>
-                <strong>2 first tests of quickbugs</strong>
+                <strong>human eval</strong>
             </div>
         
 
             <div class="glance-item">
                 <span>Test-case pairs</span>
-                <strong>2</strong>
+                <strong>164</strong>
             </div>
         
 
             <div class="glance-item">
                 <span>Evaluations recorded</span>
-                <strong>4 of 4</strong>
+                <strong>211 of 328</strong>
             </div>
         
         </div>
@@ -583,61 +639,37 @@
             
             <div class="summary-card wide">
                 <span>Ran on</span>
-                <strong class="small-value">Sun, Nov 15, 2026 at 03:08:40 UTC-05:00</strong>
-            </div>
-        
-
-            <div class="summary-card wide">
-                <span>Finished</span>
-                <strong class="small-value">Sun, Nov 15, 2026 at 03:09:14 UTC-05:00</strong>
+                <strong class="small-value">Sun, Nov 15, 2026 at 18:17:26</strong>
             </div>
         
 
             <div class="summary-card">
                 <span>Total runtime (wall-clock)</span>
-                <strong class="small-value">33.8s</strong>
+                <strong class="small-value">Not recorded</strong>
             </div>
         
 
             <div class="summary-card">
                 <span>Average runtime per evaluation</span>
-                <strong class="small-value">22.3s</strong>
+                <strong class="small-value">Not recorded</strong>
             </div>
         
 
             <div class="summary-card">
                 <span>Summed evaluation time</span>
-                <strong class="small-value">1m 29s</strong>
-            </div>
-        
-
-            <div class="summary-card">
-                <span>Effective parallelism</span>
-                <strong class="small-value">2.6x</strong>
-            </div>
-        
-
-            <div class="summary-card">
-                <span>Worker threads</span>
-                <strong class="small-value">4</strong>
+                <strong class="small-value">Not recorded</strong>
             </div>
         
 
             <div class="summary-card">
                 <span>Evaluations needing retries</span>
-                <strong class="small-value">0 of 4</strong>
+                <strong class="small-value">53 of 211</strong>
             </div>
         
 
             <div class="summary-card">
                 <span>Time lost to retries and backoff</span>
-                <strong class="small-value">0.0s</strong>
-            </div>
-        
-
-            <div class="summary-card">
-                <span>Skipped (failed) evaluations</span>
-                <strong class="small-value">0</strong>
+                <strong class="small-value">35m 11s</strong>
             </div>
         
         </div>
@@ -663,56 +695,56 @@
                         
             <tr>
                 <td>All recorded evaluations</td>
-                <td>4</td>
-                <td>22.3s</td>
-                <td>22.0s</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
-                <td>1m 29s</td>
+                <td>211</td>
+                <td>18.6s</td>
+                <td>5.0s</td>
+                <td>1m 03s</td>
+                <td>1m 46s</td>
+                <td>1h 05m 31s</td>
             </tr>
         
 
             <tr>
                 <td>Judge not needed</td>
-                <td>3</td>
-                <td>18.4s</td>
-                <td>13.5s</td>
-                <td>30.5s</td>
-                <td>30.5s</td>
-                <td>55.3s</td>
+                <td>204</td>
+                <td>18.0s</td>
+                <td>5.0s</td>
+                <td>1m 01s</td>
+                <td>1m 46s</td>
+                <td>1h 01m 21s</td>
             </tr>
         
 
             <tr>
                 <td>Judge needed</td>
-                <td>1</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
+                <td>7</td>
+                <td>35.7s</td>
+                <td>20.1s</td>
+                <td>1m 22s</td>
+                <td>1m 22s</td>
+                <td>4m 09s</td>
             </tr>
         
 
             <tr>
                 <td>Correct implementations</td>
-                <td>2</td>
-                <td>22.6s</td>
-                <td>22.6s</td>
-                <td>33.8s</td>
-                <td>33.8s</td>
-                <td>45.2s</td>
+                <td>104</td>
+                <td>18.6s</td>
+                <td>5.0s</td>
+                <td>1m 03s</td>
+                <td>1m 46s</td>
+                <td>32m 19s</td>
             </tr>
         
 
             <tr>
                 <td>Buggy implementations</td>
-                <td>2</td>
-                <td>22.0s</td>
-                <td>22.0s</td>
-                <td>30.5s</td>
-                <td>30.5s</td>
-                <td>44.0s</td>
+                <td>107</td>
+                <td>18.6s</td>
+                <td>5.0s</td>
+                <td>1m 01s</td>
+                <td>1m 20s</td>
+                <td>33m 12s</td>
             </tr>
         
                     </tbody>
@@ -721,7 +753,7 @@
         
 
         <p class="footnote">
-            Run date recorded in summary.json.
+            Run date inferred from the output folder name.
             An evaluation's runtime includes failed attempts and the waits
             between retries. Evaluations run concurrently, so the total
             wall-clock runtime is much shorter than the sum of the individual
@@ -788,8 +820,46 @@ graph TD;
                         google_genai
                     </span>
                     <span><strong>Model:</strong>
-                        gemini-3.1-flash-lite
+                        gemini-3.5-flash-lite
                     </span>
+                </div>
+
+                <div class="prompts">
+                    
+            <div class="prompt-block prompt-missing">
+                <span>System prompt</span> not recorded
+            </div>
+        
+
+        <details class="prompt-block">
+            <summary>
+                Base prompt
+                <span class="prompt-size">292 characters</span>
+            </summary>
+            <pre class="prompt-text">Below is a requirement describing what a Python function is expected to do:
+
+{requirement}
+
+And here is the implementation of the function:
+
+```python
+{code}
+```
+
+Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
+
+Answer only with YES or NO.</pre>
+        </details>
+    
+
+        <details class="prompt-block">
+            <summary>
+                Explain prompt
+                <span class="prompt-size">187 characters</span>
+            </summary>
+            <pre class="prompt-text">Give a BRIEF explanation of your previous answer, referring to particular lines, conditions, or behaviors. If the code meets the requirement, explain why. If it does not, explain why not.</pre>
+        </details>
+    
                 </div>
             </div>
         
@@ -805,8 +875,50 @@ graph TD;
                         google_genai
                     </span>
                     <span><strong>Model:</strong>
-                        gemini-3.1-flash-lite
+                        gemini-3.5-flash-lite
                     </span>
+                </div>
+
+                <div class="prompts">
+                    
+            <div class="prompt-block prompt-missing">
+                <span>System prompt</span> not recorded
+            </div>
+        
+
+        <details class="prompt-block">
+            <summary>
+                Base prompt
+                <span class="prompt-size">488 characters</span>
+            </summary>
+            <pre class="prompt-text">Below is a requirement describing what a Python function is expected to do:
+
+{requirement}
+
+And here is the implementation of the function:
+
+```python
+{code}
+```
+
+Step 1: Conformance Check
+
+Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
+
+Answer only with YES or NO.
+
+Step 2: Justification
+
+If your answer was NO, explain why the code does not meet the requirement.
+
+Be specific and refer to particular lines, conditions, or behaviors.</pre>
+        </details>
+    
+
+            <div class="prompt-block prompt-missing">
+                <span>Explain prompt</span> not recorded
+            </div>
+        
                 </div>
             </div>
         
@@ -822,12 +934,70 @@ graph TD;
                         google_genai
                     </span>
                     <span><strong>Model:</strong>
-                        gemini-3.1-flash-lite
+                        gemini-3.5-flash-lite
                     </span>
+                </div>
+
+                <div class="prompts">
+                    
+        <details class="prompt-block">
+            <summary>
+                System prompt
+                <span class="prompt-size">277 characters</span>
+            </summary>
+            <pre class="prompt-text">You are a judge in a code review process. Two agents disagree on whether a piece of code meets a given requirement. (True means the code meets the requirement, False means it doesn&#x27;t) Your task is to determine the final verdict based on their explanations and the code itself. </pre>
+        </details>
+    
+
+        <details class="prompt-block">
+            <summary>
+                Base prompt
+                <span class="prompt-size">716 characters</span>
+            </summary>
+            <pre class="prompt-text">Below is the requirement describing what the discussed Python function is expected to do:
+
+{requirement}
+
+And here is the given implementation of the function:
+
+```python
+{code}
+```
+
+Agent A verdict: {defense_verdict}
+Agent A explanation: {defense_explanation}
+
+Agent B verdict: {prosecution_verdict}
+Agent B explanation: {prosecution_explanation}
+
+Step 1: Conformance Check
+
+Please ignore any indentation error and lack of type hinting!
+
+Given the explanation from the agents,as well as your own analysis of the code, does the code satisfy the requirement?
+
+Answer only with YES or NO.
+
+Step 2: Justification
+
+Explain briefly your reasoning here. What did the loser agent miss? What did the winner agent get right? </pre>
+        </details>
+    
+
+            <div class="prompt-block prompt-missing">
+                <span>Explain prompt</span> not recorded
+            </div>
+        
                 </div>
             </div>
         
         </div>
+
+        <p class="footnote">
+            Prompts are shown exactly as recorded in specs.json, in the order
+            they are applied: system prompt, then base prompt, then (Defense
+            agent only) the explain prompt. Click a prompt to expand it.
+        </p>
     </section>
 
     <section class="section">
@@ -873,11 +1043,11 @@ graph TD;
                         <th>Actual correct</th>
                         <td class="matrix-tp">
                             <span>TP</span>
-                            <strong>2</strong>
+                            <strong>91</strong>
                         </td>
                         <td class="matrix-fn">
                             <span>FN</span>
-                            <strong>0</strong>
+                            <strong>13</strong>
                         </td>
                     </tr>
 
@@ -885,18 +1055,18 @@ graph TD;
                         <th>Actual buggy</th>
                         <td class="matrix-fp">
                             <span>FP</span>
-                            <strong>0</strong>
+                            <strong>3</strong>
                         </td>
                         <td class="matrix-tn">
                             <span>TN</span>
-                            <strong>2</strong>
+                            <strong>104</strong>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
             <p class="matrix-total">
-                Evaluated: 4
+                Evaluated: 211
                 &nbsp;|&nbsp;
                 Skipped: 0
             </p>
@@ -920,11 +1090,11 @@ graph TD;
                         <th>Actual correct</th>
                         <td class="matrix-tp">
                             <span>TP</span>
-                            <strong>1</strong>
+                            <strong>88</strong>
                         </td>
                         <td class="matrix-fn">
                             <span>FN</span>
-                            <strong>1</strong>
+                            <strong>16</strong>
                         </td>
                     </tr>
 
@@ -932,18 +1102,18 @@ graph TD;
                         <th>Actual buggy</th>
                         <td class="matrix-fp">
                             <span>FP</span>
-                            <strong>0</strong>
+                            <strong>3</strong>
                         </td>
                         <td class="matrix-tn">
                             <span>TN</span>
-                            <strong>2</strong>
+                            <strong>104</strong>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
             <p class="matrix-total">
-                Evaluated: 4
+                Evaluated: 211
                 &nbsp;|&nbsp;
                 Skipped: 0
             </p>
@@ -967,11 +1137,11 @@ graph TD;
                         <th>Actual correct</th>
                         <td class="matrix-tp">
                             <span>TP</span>
-                            <strong>1</strong>
+                            <strong>91</strong>
                         </td>
                         <td class="matrix-fn">
                             <span>FN</span>
-                            <strong>1</strong>
+                            <strong>13</strong>
                         </td>
                     </tr>
 
@@ -979,18 +1149,18 @@ graph TD;
                         <th>Actual buggy</th>
                         <td class="matrix-fp">
                             <span>FP</span>
-                            <strong>0</strong>
+                            <strong>3</strong>
                         </td>
                         <td class="matrix-tn">
                             <span>TN</span>
-                            <strong>2</strong>
+                            <strong>104</strong>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
             <p class="matrix-total">
-                Evaluated: 4
+                Evaluated: 211
                 &nbsp;|&nbsp;
                 Skipped: 0
             </p>
@@ -1017,73 +1187,73 @@ graph TD;
                     
             <tr>
                 <td>Accuracy</td>
-                <td>100.0%</td>
-                <td>75.0%</td>
-                <td>75.0%</td>
+                <td>92.4%</td>
+                <td>91.0%</td>
+                <td>92.4%</td>
             </tr>
         
 
             <tr>
                 <td>Precision</td>
-                <td>100.0%</td>
-                <td>100.0%</td>
-                <td>100.0%</td>
+                <td>96.8%</td>
+                <td>96.7%</td>
+                <td>96.8%</td>
             </tr>
         
 
             <tr>
                 <td>Recall</td>
-                <td>100.0%</td>
-                <td>50.0%</td>
-                <td>50.0%</td>
+                <td>87.5%</td>
+                <td>84.6%</td>
+                <td>87.5%</td>
             </tr>
         
 
             <tr>
                 <td>Specificity</td>
-                <td>100.0%</td>
-                <td>100.0%</td>
-                <td>100.0%</td>
+                <td>97.2%</td>
+                <td>97.2%</td>
+                <td>97.2%</td>
             </tr>
         
 
             <tr>
                 <td>FNR</td>
-                <td>0.0%</td>
-                <td>50.0%</td>
-                <td>50.0%</td>
+                <td>12.5%</td>
+                <td>15.4%</td>
+                <td>12.5%</td>
             </tr>
         
 
             <tr>
                 <td>FPR</td>
-                <td>0.0%</td>
-                <td>0.0%</td>
-                <td>0.0%</td>
+                <td>2.8%</td>
+                <td>2.8%</td>
+                <td>2.8%</td>
             </tr>
         
 
             <tr>
                 <td>F1 score</td>
-                <td>100.0%</td>
-                <td>66.7%</td>
-                <td>66.7%</td>
+                <td>91.9%</td>
+                <td>90.3%</td>
+                <td>91.9%</td>
             </tr>
         
 
             <tr>
                 <td>Balanced accuracy</td>
-                <td>100.0%</td>
-                <td>75.0%</td>
-                <td>75.0%</td>
+                <td>92.3%</td>
+                <td>90.9%</td>
+                <td>92.3%</td>
             </tr>
         
 
             <tr>
                 <td>Matthews correlation coefficient</td>
-                <td>1.0000</td>
-                <td>0.5774</td>
-                <td>0.5774</td>
+                <td>0.8520</td>
+                <td>0.8259</td>
+                <td>0.8520</td>
             </tr>
         
                 </tbody>
@@ -1098,40 +1268,37 @@ graph TD;
         <div class="summary-grid">
             <div class="summary-card">
                 <span>Evaluations</span>
-                <strong>4</strong>
+                <strong>211</strong>
             </div>
 
             <div class="summary-card">
                 <span>Defense and Prosecution disagreed</span>
-                <strong>1
-                    (25.0%)</strong>
+                <strong>7
+                    (3.3%)</strong>
             </div>
 
             <div class="summary-card">
                 <span>Judge required</span>
-                <strong>1</strong>
+                <strong>7</strong>
             </div>
 
             <div class="summary-card">
                 <span>Judge invocation rate</span>
-                <strong>25.0%</strong>
+                <strong>3.3%</strong>
             </div>
         </div>
 
         <div class="summary-grid">
             <div class="summary-card">
                 <span>Defense wins</span>
-                <strong>0</strong>
+                <strong>7
+                    (100.0%)</strong>
             </div>
 
             <div class="summary-card">
                 <span>Prosecution wins</span>
-                <strong>0</strong>
-            </div>
-
-            <div class="summary-card">
-                <span>Other / Unknown</span>
-                <strong>1</strong>
+                <strong>0
+                    (0.0%)</strong>
             </div>
         </div>
     
@@ -1142,8 +1309,11 @@ graph TD;
         </div>
 
         <p class="footnote">
-            Winner percentages are calculated only among evaluations
-            where the judge was required.
+            The winner of a disagreement is the agent whose verdict matches
+            the final verdict. When Defense and Prosecution agree there is
+            no winner, so those evaluations are left out of the win counts
+            and win rates. Win percentages are calculated among the
+            7 evaluations where the agents disagreed.
         </p>
     </section>
 
@@ -1186,7 +1356,7 @@ graph TD;
                     </span>
                     <span>Probability the workflow is truly better than
                         the weaker-evidence baseline:
-                        <strong>25.0%</strong>
+                        <strong>50.0%</strong>
                     </span>
                 </div>
             </div>
@@ -1243,7 +1413,7 @@ graph TD;
                 <td>N/A</td>
                 <td>N/A</td>
                 <td>N/A</td>
-                <td>25.0%</td>
+                <td>50.0%</td>
                 <td><strong>NOT SUPPORTED</strong></td>
             </tr>
         
@@ -1294,31 +1464,14 @@ graph TD;
                     
             <tr>
                 <td>FNR: Workflow vs Defense</td>
-                <td>2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0.0%</td>
-                <td>50.0%</td>
-                <td>-50.0 pp [-90.5, +27.3]</td>
-                <td>1.0000</td>
-                <td>0.7500</td>
-                <td>0.5000 &#9888;</td>
-                <td>25.0%</td>
-            </tr>
-        
-
-            <tr>
-                <td>FNR: Workflow vs Prosecution</td>
-                <td>2</td>
+                <td>104</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
-                <td>50.0%</td>
-                <td>50.0%</td>
-                <td>+0.0 pp [-57.3, +57.3]</td>
+                <td>12.5%</td>
+                <td>12.5%</td>
+                <td>+0.0 pp [-3.3, +3.3]</td>
                 <td>N/A</td>
                 <td>N/A</td>
                 <td>N/A &#9888;</td>
@@ -1327,15 +1480,32 @@ graph TD;
         
 
             <tr>
-                <td>FPR: Workflow vs Defense</td>
+                <td>FNR: Workflow vs Prosecution</td>
+                <td>104</td>
+                <td>0</td>
+                <td>7</td>
+                <td>5</td>
                 <td>2</td>
+                <td>15.4%</td>
+                <td>12.5%</td>
+                <td>+2.9 pp [-2.8, +8.8]</td>
+                <td>0.2266</td>
+                <td>0.1445</td>
+                <td>0.0078</td>
+                <td>85.5%</td>
+            </tr>
+        
+
+            <tr>
+                <td>FPR: Workflow vs Defense</td>
+                <td>107</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
-                <td>0.0%</td>
-                <td>0.0%</td>
-                <td>+0.0 pp [-65.8, +65.8]</td>
+                <td>2.8%</td>
+                <td>2.8%</td>
+                <td>+0.0 pp [-3.7, +3.7]</td>
                 <td>N/A</td>
                 <td>N/A</td>
                 <td>N/A &#9888;</td>
@@ -1345,14 +1515,14 @@ graph TD;
 
             <tr>
                 <td>FPR: Workflow vs Prosecution</td>
-                <td>2</td>
+                <td>107</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
                 <td>0</td>
-                <td>0.0%</td>
-                <td>0.0%</td>
-                <td>+0.0 pp [-65.8, +65.8]</td>
+                <td>2.8%</td>
+                <td>2.8%</td>
+                <td>+0.0 pp [-3.7, +3.7]</td>
                 <td>N/A</td>
                 <td>N/A</td>
                 <td>N/A &#9888;</td>
@@ -1494,7 +1664,7 @@ graph TD;
     </section>
 
     <footer class="footnote">
-        Generated on Sun, Nov 15, 2026 at 03:09:14 Eastern Standard Time from results.jsonl, specs.json
+        Generated on Sun, Nov 15, 2026 at 18:58:49 Eastern Standard Time from results.jsonl, specs.json
         and summary.json. No Flow or Agent objects are required to generate
         this report.
     </footer>
@@ -1502,7 +1672,7 @@ graph TD;
 </div>
 
 <script>
-    const reportData = {"labels": ["Defense", "Prosecution", "Workflow"], "metrics": [{"key": "fnr", "label": "False Negative Rate (FNR)", "lowerIsBetter": true, "format": "percent", "values": [0.0, 0.5, 0.5]}, {"key": "fpr", "label": "False Positive Rate (FPR)", "lowerIsBetter": true, "format": "percent", "values": [0.0, 0.0, 0.0]}, {"key": "accuracy", "label": "Accuracy", "lowerIsBetter": false, "format": "percent", "values": [1.0, 0.75, 0.75]}, {"key": "precision", "label": "Precision", "lowerIsBetter": false, "format": "percent", "values": [1.0, 1.0, 1.0]}, {"key": "recall", "label": "Recall", "lowerIsBetter": false, "format": "percent", "values": [1.0, 0.5, 0.5]}, {"key": "specificity", "label": "Specificity", "lowerIsBetter": false, "format": "percent", "values": [1.0, 1.0, 1.0]}, {"key": "f1", "label": "F1 score", "lowerIsBetter": false, "format": "percent", "values": [1.0, 0.6666666666666666, 0.6666666666666666]}, {"key": "balanced_accuracy", "label": "Balanced accuracy", "lowerIsBetter": false, "format": "percent", "values": [1.0, 0.75, 0.75]}, {"key": "mcc", "label": "Matthews correlation coefficient", "lowerIsBetter": false, "format": "number", "values": [1.0, 0.5773502691896258, 0.5773502691896258]}], "judge_winners": {"Defense": 0, "Prosecution": 0, "Other / Unknown": 1}, "judge_needed": 1, "judge_not_needed": 3};
+    const reportData = {"labels": ["Defense", "Prosecution", "Workflow"], "metrics": [{"key": "fnr", "label": "False Negative Rate (FNR)", "lowerIsBetter": true, "format": "percent", "values": [0.125, 0.15384615384615385, 0.125]}, {"key": "fpr", "label": "False Positive Rate (FPR)", "lowerIsBetter": true, "format": "percent", "values": [0.028037383177570093, 0.028037383177570093, 0.028037383177570093]}, {"key": "accuracy", "label": "Accuracy", "lowerIsBetter": false, "format": "percent", "values": [0.9241706161137441, 0.909952606635071, 0.9241706161137441]}, {"key": "precision", "label": "Precision", "lowerIsBetter": false, "format": "percent", "values": [0.9680851063829787, 0.967032967032967, 0.9680851063829787]}, {"key": "recall", "label": "Recall", "lowerIsBetter": false, "format": "percent", "values": [0.875, 0.8461538461538461, 0.875]}, {"key": "specificity", "label": "Specificity", "lowerIsBetter": false, "format": "percent", "values": [0.9719626168224299, 0.9719626168224299, 0.9719626168224299]}, {"key": "f1", "label": "F1 score", "lowerIsBetter": false, "format": "percent", "values": [0.9191919191919191, 0.9025641025641026, 0.9191919191919191]}, {"key": "balanced_accuracy", "label": "Balanced accuracy", "lowerIsBetter": false, "format": "percent", "values": [0.923481308411215, 0.909058231488138, 0.923481308411215]}, {"key": "mcc", "label": "Matthews correlation coefficient", "lowerIsBetter": false, "format": "number", "values": [0.8519536006052405, 0.8258712947590329, 0.8519536006052405]}], "judge_winners": {"Defense": 7, "Prosecution": 0}, "judge_needed": 7, "judge_not_needed": 204};
 
     // One consistent color per evaluator across every chart.
     const AGENT_COLORS = ['#3b82f6', '#f97316', '#10b981'];

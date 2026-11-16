@@ -739,6 +739,28 @@ def run_statistical_analysis(
 # Judge statistics
 # ---------------------------------------------------------
 
+def determine_winner(record):
+    """
+    Work out which agent won a disagreement.
+
+    - Agents disagree: the winner is the agent whose verdict matches the
+      final verdict ("defense" or "prosecution").
+    - Agents agree (or any of the three verdicts is missing / not a
+      boolean): there is no winner, so None is returned.
+    """
+    defense = record.get("defense_verdict")
+    prosecution = record.get("prosecution_verdict")
+    final = record.get("final_verdict")
+
+    if not (is_bool(defense) and is_bool(prosecution) and is_bool(final)):
+        return None
+
+    if defense == prosecution:
+        return None
+
+    return "defense" if final == defense else "prosecution"
+
+
 def calculate_judge_statistics(records):
     total = len(records)
 
@@ -763,23 +785,27 @@ def calculate_judge_statistics(records):
         and record["defense_verdict"] != record["prosecution_verdict"]
     )
 
+    # Winners come from the verdicts, not from a stored "winner" field.
+    # Records without a winner (agents agreed) are not counted at all.
     winner_counts = {
         "Defense": 0,
-        "Prosecution": 0,
-        "Other / Unknown": 0
+        "Prosecution": 0
     }
 
-    for record in judged_records:
-        winner = record.get("winner")
+    for record in records:
+        winner = determine_winner(record)
 
         if winner == "defense":
             winner_counts["Defense"] += 1
-
         elif winner == "prosecution":
             winner_counts["Prosecution"] += 1
 
-        else:
-            winner_counts["Other / Unknown"] += 1
+    decided = sum(winner_counts.values())
+
+    winner_rates = {
+        name: percentage(count, decided)
+        for name, count in winner_counts.items()
+    }
 
     return {
         "total": total,
@@ -788,6 +814,8 @@ def calculate_judge_statistics(records):
         "disagreements": disagreements,
         "disagreement_rate": percentage(disagreements, total),
         "winner_counts": winner_counts,
+        "winner_rates": winner_rates,
+        "decided": decided,
         "judged_records": len(judged_records)
     }
 
@@ -1768,17 +1796,14 @@ def build_report(
         <div class="summary-grid">
             <div class="summary-card">
                 <span>Defense wins</span>
-                <strong>{judge_stats["winner_counts"]["Defense"]}</strong>
+                <strong>{judge_stats["winner_counts"]["Defense"]}
+                    ({format_percentage(judge_stats["winner_rates"]["Defense"])})</strong>
             </div>
 
             <div class="summary-card">
                 <span>Prosecution wins</span>
-                <strong>{judge_stats["winner_counts"]["Prosecution"]}</strong>
-            </div>
-
-            <div class="summary-card">
-                <span>Other / Unknown</span>
-                <strong>{judge_stats["winner_counts"]["Other / Unknown"]}</strong>
+                <strong>{judge_stats["winner_counts"]["Prosecution"]}
+                    ({format_percentage(judge_stats["winner_rates"]["Prosecution"])})</strong>
             </div>
         </div>
     """
@@ -2459,8 +2484,11 @@ def build_report(
         </div>
 
         <p class="footnote">
-            Winner percentages are calculated only among evaluations
-            where the judge was required.
+            The winner of a disagreement is the agent whose verdict matches
+            the final verdict. When Defense and Prosecution agree there is
+            no winner, so those evaluations are left out of the win counts
+            and win rates. Win percentages are calculated among the
+            {judge_stats["decided"]} evaluations where the agents disagreed.
         </p>
     </section>
 
