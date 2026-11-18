@@ -4,6 +4,7 @@ import time
 import random
 import threading
 import traceback
+from collections import deque
 from dotenv import load_dotenv
 
 from pathlib import Path
@@ -15,12 +16,23 @@ from concurrent.futures import (
 )
 
 from report_generator import build_report
+from rate_limits import (
+    RateLimitExhausted,
+    RateLimitGuard,
+    is_rate_limit_error,
+    short_error,
+    suggested_delay,
+)
+from utils import run_dir
 
 
 load_dotenv()  # Load environment variables from .env file
 # =========================================================
 # Retry configuration
 # =========================================================
+
+# State fields that are inputs of a run, not results.
+RUN_INPUT_KEYS = {"run_id", "requirement", "code"}
 
 MAX_ATTEMPTS = int(os.getenv("MAX_ATTEMPTS", 3))  # Maximum number of attempts for each evaluation
 
@@ -29,6 +41,12 @@ MAX_RETRY_DELAY = int(os.getenv("MAX_RETRY_DELAY", 30))  # Seconds
 
 DEFAULT_MAX_WORKERS = int(os.getenv("DEFAULT_MAX_WORKERS", 4))
 DEFAULT_MAX_IN_FLIGHT = int(os.getenv("DEFAULT_MAX_IN_FLIGHT", 8))
+
+# An evaluation that used all its attempts on temporary errors is put back
+# at the end of the queue and retried later, up to this many times...
+MAX_DEFERRALS = int(os.getenv("MAX_DEFERRALS", 2))
+# ...and not before this many seconds have passed.
+DEFERRAL_DELAY = float(os.getenv("DEFERRAL_DELAY", 60))
 
 
 
@@ -93,46 +111,15 @@ def is_retryable_error(error):
     return False
 
 
-def get_retry_after(error):
-    """
-    Extract Retry-After when the provider exposes it.
-
-    Returns None when no usable value is available.
-    """
-
-    response = getattr(error, "response", None)
-
-    if response is None:
-        return None
-
-    headers = getattr(response, "headers", None)
-
-    if not headers:
-        return None
-
-    retry_after = headers.get("Retry-After")
-
-    if retry_after is None:
-        return None
-
-    try:
-        return max(0.0, float(retry_after))
-    except (TypeError, ValueError):
-        return None
-
-
 def retry_delay(attempt, error):
     """
-    Exponential backoff with jitter.
-
-    Example with BASE_RETRY_DELAY = 2:
-        Attempt 1: approximately 2 seconds
-        Attempt 2: approximately 4 seconds
-        Attempt 3: approximately 8 seconds
-        Attempt 4: approximately 16 seconds
+    Wait before retrying one evaluation after a temporary error that is not
+    a rate limit (rate limits are handled for the whole batch by
+    RateLimitGuard). Exponential backoff with jitter, e.g. with
+    BASE_RETRY_DELAY = 2: about 2, 4, 8, 16 seconds.
     """
 
-    retry_after = get_retry_after(error)
+    retry_after = suggested_delay(error)
 
     if retry_after is not None:
         return min(retry_after, MAX_RETRY_DELAY)
@@ -144,6 +131,10 @@ def retry_delay(attempt, error):
 
     # Jitter prevents all workers retrying simultaneously.
     return delay * random.uniform(0.8, 1.2)
+
+
+class RetriesExhausted(RuntimeError):
+    """Every attempt of an evaluation failed with a temporary error."""
 
 
 # =========================================================
@@ -171,74 +162,102 @@ class TestCase:
         thread_id: str,
         output_file: str,
         write_lock: threading.Lock,
-        max_attempts: int = MAX_ATTEMPTS
+        max_attempts: int = MAX_ATTEMPTS,
+        guard: RateLimitGuard | None = None,
+        job: dict | None = None
     ):
         """
         Execute one evaluation with retries.
 
-        Raises the final exception if all attempts fail.
-        Successful evaluations are appended to results.jsonl.
+        Successful evaluations are appended to results.jsonl. Raises
+        RetriesExhausted when every attempt failed with a temporary error,
+        the error itself when it is permanent, and RateLimitExhausted when
+        the batch is being stopped.
+
+        guard:
+            Shared by the workers of a batch: waits out rate limits and
+            limits concurrency. A private one is used when not given.
+
+        job:
+            Counters kept across retry rounds ("attempts", "runtime").
         """
 
+        guard = guard or RateLimitGuard(max_concurrency=1)
+        job = job if job is not None else {"attempts": 0, "runtime": 0.0}
         last_error = None
 
-        # Wall-clock timer for the whole evaluation,
-        # including failed attempts and retry backoff waits.
+        # Wall-clock timer for this round, including waits.
         evaluation_start = time.perf_counter()
 
-        for attempt in range(1, max_attempts + 1):
+        try:
+            for attempt in range(1, max_attempts + 1):
 
-            # Timer for this single attempt.
-            attempt_start = time.perf_counter()
+                try:
+                    with guard.slot():
+                        job["attempts"] += 1
+                        attempt_start = time.perf_counter()
 
-            try:
+                        result = flow.run(
+                            requirement=self.requirement,
+                            code=code,
+                            thread_id=thread_id
+                        )
 
-                result = flow.run(
-                    requirement=self.requirement,
-                    code=code,
-                    thread_id=thread_id
-                )
+                    attempt_runtime = time.perf_counter() - attempt_start
+                    guard.record_success()
 
-                attempt_runtime = time.perf_counter() - attempt_start
-                total_runtime = time.perf_counter() - evaluation_start
+                except RateLimitExhausted:
+                    raise
 
+                except Exception as error:
+
+                    last_error = error
+
+                    # Do not retry permanent errors.
+                    if not is_retryable_error(error):
+                        raise
+
+                    if is_rate_limit_error(error):
+                        # The guard pauses every worker; no extra wait here.
+                        guard.record_rate_limit(error)
+                        continue
+
+                    if attempt < max_attempts:
+                        delay = retry_delay(attempt, error)
+                        print(
+                            f"[RETRY] {thread_id} | "
+                            f"Attempt {attempt}/{max_attempts} | "
+                            f"Waiting {delay:.1f}s | {short_error(error)}"
+                        )
+                        time.sleep(delay)
+                    continue
+
+                total_runtime = job["runtime"] + time.perf_counter() - evaluation_start
+
+                # Every state field is saved, except the run inputs
+                # (already known) and the message lists, which are saved
+                # as "<role>_history" for the run explorer.
                 output = {
                     "test_id": f"{self.dataset}-{self.task_id}",
                     "evaluation_id": thread_id,
                     "bug_type": self.bug_type,
-
                     "expected_verdict": expected_verdict,
 
-                    "defense_verdict": result.get("defense_verdict"),
-                    "prosecution_verdict": result.get("prosecution_verdict"),
-                    "final_verdict": result.get("final_verdict"),
+                    **{
+                        key: value
+                        for key, value in result.items()
+                        if key not in RUN_INPUT_KEYS
+                        and not key.endswith("_messages")
+                    },
 
-                    "agreement": result.get("agreement"),
-                    "judge_needed": result.get("judge_needed"),
-                    "winner": result.get("winner"),
+                    "defense_history": result.get("defense_messages", []),
+                    "prosecution_history": result.get("prosecution_messages", []),
+                    "judge_history": result.get("judge_messages", []),
 
-                    "defense_result": result.get("defense_result"),
-                    "prosecution_result": result.get("prosecution_result"),
+                    # Attempts across every retry round.
+                    "attempts": job["attempts"],
 
-                    "defense_explanation": result.get("defense_explanation"),
-                    "prosecution_explanation": result.get("prosecution_explanation"),
-                    "final_verdict_explanation": result.get(
-                        "final_verdict_explanation"
-                    ),
-
-                    "defense_history": [
-                        message.model_dump(mode="json")
-                        for message in result.get("defense_messages", [])
-                    ],
-
-                    "prosecution_history": [
-                        message.model_dump(mode="json")
-                        for message in result.get("prosecution_messages", [])
-                    ],
-
-                    "attempts": attempt,
-
-                    # Total time including retries and backoff waits.
+                    # Total time including retries, waits and deferrals.
                     "runtime_seconds": round(total_runtime, 3),
 
                     # Time of the final, successful flow.run call only.
@@ -257,34 +276,14 @@ class TestCase:
                 return {
                     "success": True,
                     "evaluation_id": thread_id,
-                    "attempts": attempt,
+                    "attempts": job["attempts"],
                     "runtime_seconds": total_runtime
                 }
 
-            except Exception as error:
+        finally:
+            job["runtime"] += time.perf_counter() - evaluation_start
 
-                last_error = error
-
-                # Do not retry permanent errors.
-                if not is_retryable_error(error):
-                    raise
-
-                # Stop after the configured number of attempts.
-                if attempt >= max_attempts:
-                    break
-
-                delay = retry_delay(attempt, error)
-
-                print(
-                    f"[RETRY] {thread_id} | "
-                    f"Attempt {attempt}/{max_attempts} | "
-                    f"Waiting {delay:.1f}s | "
-                    f"{str(error)[:200]}"
-                )
-
-                time.sleep(delay)
-
-        raise RuntimeError(
+        raise RetriesExhausted(
             f"Evaluation {thread_id} failed after "
             f"{max_attempts} attempts. Last error: {last_error}"
         ) from last_error
@@ -401,7 +400,7 @@ class TestDataSet:
             }
 
         try:
-            mermaid_graph = flow.graph.get_graph().draw_mermaid()
+            mermaid_graph = flow.draw_mermaid()
 
         except Exception as error:
             mermaid_graph = None
@@ -460,66 +459,71 @@ class TestDataSet:
         job,
         flow,
         output_file,
-        skipped_file,
         write_lock,
-        max_attempts
+        max_attempts,
+        guard
     ):
-
-        test_case = job["test_case"]
-        job_start = time.perf_counter()
+        """
+        Run one job in a worker thread. Never raises: returns its outcome,
+        "success", "deferrable" (temporary errors only), "failed" or
+        "stopped" (the batch is stopping).
+        """
 
         try:
-
-            result = test_case.atomic_run(
+            result = job["test_case"].atomic_run(
                 flow=flow,
                 expected_verdict=job["expected_verdict"],
                 code=job["code"],
                 thread_id=job["thread_id"],
                 output_file=output_file,
                 write_lock=write_lock,
-                max_attempts=max_attempts
+                max_attempts=max_attempts,
+                guard=guard,
+                job=job
             )
-
-            return result
+            return {"status": "success", **result}
 
         except Exception as error:
-            job_runtime = time.perf_counter() - job_start
-            error_trace = traceback.format_exc()
-
-            skipped_record = {
-                "test_id": f"{test_case.dataset}-{test_case.task_id}",
-                "evaluation_id": job["thread_id"],
-                "bug_type": test_case.bug_type,
-                "expected_verdict": job["expected_verdict"],
-                "implementation": (
-                    "canonical"
-                    if job["expected_verdict"]
-                    else "buggy"
-                ),
-                "attempts": max_attempts,
-                "error_type": type(error).__name__,
-                "error": str(error),
-                "error_trace": error_trace,
-                "runtime_seconds": round(job_runtime, 3),
-            }
-
-            with write_lock:
-                with open(skipped_file, "a", encoding="utf-8") as out:
-                    out.write(
-                        json.dumps(skipped_record, ensure_ascii=False) + "\n"
-                    )
-
-            print(
-                f"[SKIPPED] {job['thread_id']} | "
-                f"{type(error).__name__}: {str(error)[:200]}"
-            )
+            if isinstance(error, RateLimitExhausted):
+                status = "stopped"
+            elif isinstance(error, RetriesExhausted):
+                status = "deferrable"
+            else:
+                status = "failed"
 
             return {
-                "success": False,
-                "evaluation_id": job["thread_id"],
-                "error": str(error),
-                "runtime_seconds": job_runtime
+                "status": status,
+                "error": error,
+                "error_trace": traceback.format_exc()
             }
+
+    def write_skipped(self, skipped_file, write_lock, job, error, error_trace=None):
+        test_case = job["test_case"]
+        cause = error.__cause__ or error
+
+        skipped_record = {
+            "test_id": f"{test_case.dataset}-{test_case.task_id}",
+            "evaluation_id": job["thread_id"],
+            "bug_type": test_case.bug_type,
+            "expected_verdict": job["expected_verdict"],
+            "implementation": (
+                "canonical"
+                if job["expected_verdict"]
+                else "buggy"
+            ),
+            "attempts": job["attempts"],
+            "deferrals": job["deferrals"],
+            "error_type": type(cause).__name__,
+            "error": str(error),
+            "error_trace": error_trace,
+            "runtime_seconds": round(job["runtime"], 3),
+        }
+
+        with write_lock:
+            with open(skipped_file, "a", encoding="utf-8") as out:
+                out.write(
+                    json.dumps(skipped_record, ensure_ascii=False) + "\n"
+                )
 
     # -----------------------------------------------------
     # Batch execution
@@ -531,10 +535,20 @@ class TestDataSet:
         max_workers: int = DEFAULT_MAX_WORKERS,
         max_in_flight: int = DEFAULT_MAX_IN_FLIGHT,
         max_attempts: int = MAX_ATTEMPTS,
-        generate_report: bool = True
+        generate_report: bool = True,
+        output_dir: str | Path | None = None,
+        run_name: str | None = None,
+        max_deferrals: int = MAX_DEFERRALS
     ):
         """
         Run all test cases concurrently.
+
+        output_dir:
+            Where to write the results. Defaults to a new directory
+            out/<YYYY-MM-DD>/<HH-MM>_<dataset>_<run name or flow name>.
+
+        run_name:
+            Label of the run (e.g. the experiment name), saved in the summary.
 
         max_workers:
             Maximum number of active worker threads.
@@ -544,10 +558,20 @@ class TestDataSet:
             Keeps the number of queued futures bounded.
 
         max_attempts:
-            Maximum number of attempts for each evaluation.
+            Maximum number of attempts for each evaluation, per round.
+
+        max_deferrals:
+            How many times an evaluation whose attempts all failed with
+            temporary errors goes back to the end of the queue to be
+            retried later, before it is skipped.
 
         generate_report:
             Generate the HTML report if at least one evaluation succeeds.
+
+        Rate limits are handled for the whole batch (see rate_limits.py).
+        When they cannot be waited out (e.g. a daily quota), the batch stops:
+        the unfinished evaluations are recorded in skipped.jsonl, the summary
+        and report are still written, then RateLimitExhausted is raised.
         """
 
         if max_workers < 1:
@@ -561,10 +585,12 @@ class TestDataSet:
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1.")
 
-        # Create a unique output directory.
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+        # Create a unique, descriptive output directory, e.g.
+        # out/2026-11-17/21-50_quixbugs_baseline-flow
+        if output_dir is None:
+            output_dir = run_dir(self.dataset, run_name or flow.name)
 
-        output_dir = Path("out") / timestamp
+        output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
 
         output_file = output_dir / "results.jsonl"
@@ -586,7 +612,7 @@ class TestDataSet:
             test_case_count=len(self.test_cases)
         )
 
-        # Build the evaluation jobs.
+        # Build the evaluation jobs, with counters kept across retry rounds.
         jobs = []
 
         for test_case in self.test_cases:
@@ -600,6 +626,9 @@ class TestDataSet:
                 )
             )
 
+        for job in jobs:
+            job.update(attempts=0, runtime=0.0, deferrals=0, not_before=0.0)
+
         total_jobs = len(jobs)
 
         print("=" * 60)
@@ -608,12 +637,14 @@ class TestDataSet:
         print(f"Evaluations: {total_jobs}")
         print(f"Workers: {max_workers}")
         print(f"Max in flight: {max_in_flight}")
-        print(f"Max attempts per evaluation: {max_attempts}")
+        print(f"Max attempts per evaluation: {max_attempts} "
+              f"(+ up to {max_deferrals} later rounds)")
         print("=" * 60)
 
         successful = 0
         skipped = 0
         completed = 0
+        deferrals = 0
 
         # Sum of every evaluation's individual runtime.
         cumulative_runtime = 0.0
@@ -622,81 +653,114 @@ class TestDataSet:
         started_at = datetime.now().astimezone()
         batch_start = time.perf_counter()
 
-        # Bounded submission prevents creating a huge queue of futures.
-        job_iterator = iter(jobs)
+        # Shared by every worker: rate-limit pauses and adaptive concurrency.
+        guard = RateLimitGuard(max_concurrency=max_workers)
+
+        # Jobs waiting to run. Deferred jobs go back to the end and wait
+        # until their not_before time.
+        queue = deque(jobs)
         pending = {}
+        stopped_jobs = []
 
         with ThreadPoolExecutor(
             max_workers=max_workers,
             thread_name_prefix="evaluation"
         ) as executor:
 
-            def submit_next_job():
+            def submit_ready_jobs():
+                now = time.monotonic()
+                while len(pending) < max_in_flight and not guard.stopped:
+                    job = next((j for j in queue if j["not_before"] <= now), None)
+                    if job is None:
+                        return
+                    queue.remove(job)
+                    future = executor.submit(
+                        self.execute_job,
+                        job,
+                        flow,
+                        str(output_file),
+                        write_lock,
+                        max_attempts,
+                        guard
+                    )
+                    pending[future] = job
 
-                try:
-                    job = next(job_iterator)
-                except StopIteration:
-                    return False
+            while pending or (queue and not guard.stopped):
 
-                future = executor.submit(
-                    self.execute_job,
-                    job,
-                    flow,
-                    str(output_file),
-                    str(skipped_file),
-                    write_lock,
-                    max_attempts
-                )
+                submit_ready_jobs()
 
-                pending[future] = job["thread_id"]
-                return True
-
-            # Initially fill the bounded queue.
-            while len(pending) < max_in_flight:
-                if not submit_next_job():
-                    break
-
-            while pending:
+                if not pending:
+                    # Only deferred jobs are left, waiting for their time.
+                    wake_up = min(job["not_before"] for job in queue)
+                    time.sleep(max(0.1, wake_up - time.monotonic()))
+                    continue
 
                 done, _ = wait(
                     pending,
+                    timeout=5,
                     return_when=FIRST_COMPLETED
                 )
 
                 for future in done:
 
-                    evaluation_id = pending.pop(future)
+                    job = pending.pop(future)
+                    result = future.result()
+                    status = result["status"]
 
-                    try:
-                        result = future.result()
+                    if status == "stopped":
+                        stopped_jobs.append(job)
+                        continue
 
-                        cumulative_runtime += result.get(
-                            "runtime_seconds", 0.0
-                        )
-
-                        if result["success"]:
-                            successful += 1
-                        else:
-                            skipped += 1
-
-                    except Exception as error:
-                        # Defensive handling for unexpected worker failures.
-                        skipped += 1
-
+                    if status == "deferrable" and job["deferrals"] < max_deferrals:
+                        job["deferrals"] += 1
+                        job["not_before"] = time.monotonic() + DEFERRAL_DELAY
+                        queue.append(job)
+                        deferrals += 1
+                        cause = result["error"].__cause__ or result["error"]
                         print(
-                            f"[WORKER ERROR] {evaluation_id}: {error}"
+                            f"[DEFERRED] {job['thread_id']} | retrying in "
+                            f"{DEFERRAL_DELAY:.0f}s or later (round "
+                            f"{job['deferrals'] + 1}/{max_deferrals + 1}) | "
+                            f"{short_error(cause)}"
                         )
+                        continue
 
                     completed += 1
+                    cumulative_runtime += job["runtime"]
 
+                    if status == "success":
+                        successful += 1
+                    else:
+                        skipped += 1
+                        self.write_skipped(
+                            skipped_file, write_lock, job,
+                            result["error"], result["error_trace"]
+                        )
+                        cause = result["error"].__cause__ or result["error"]
+                        print(
+                            f"[SKIPPED] {job['thread_id']} | "
+                            f"{type(cause).__name__}: {short_error(cause)}"
+                        )
+
+                    waiting = len(queue)
                     print(
                         f"[PROGRESS] {completed}/{total_jobs} | "
                         f"Successful: {successful} | "
                         f"Skipped: {skipped}"
+                        + (f" | Waiting to retry: {waiting}" if waiting else "")
                     )
 
-                    # Refill the queue as jobs finish.
-                    submit_next_job()
+        # When the batch stopped early, record what never finished.
+        if guard.stopped:
+            not_run = [*stopped_jobs, *queue]
+            stop_error = RateLimitExhausted(guard.stop_reason)
+            for job in not_run:
+                self.write_skipped(skipped_file, write_lock, job, stop_error)
+            skipped += len(not_run)
+            print(
+                f"[STOPPED] {len(not_run)} evaluation(s) not run, "
+                f"recorded in {skipped_file}"
+            )
 
         # Stop the clock before report generation so it isn't counted.
         total_runtime = time.perf_counter() - batch_start
@@ -713,6 +777,8 @@ class TestDataSet:
         # -------------------------------------------------
 
         summary = {
+            "run_name": run_name,
+
             "dataset": self.dataset,
 
             "test_case_count": len(self.test_cases),
@@ -728,6 +794,15 @@ class TestDataSet:
             "max_in_flight": max_in_flight,
 
             "max_attempts": max_attempts,
+
+            "max_deferrals": max_deferrals,
+
+            # Times an evaluation was put back in the queue to retry later.
+            "deferrals": deferrals,
+
+            # Set when rate limits stopped the batch early.
+            "stopped_early": guard.stopped,
+            "stop_reason": guard.stop_reason,
 
             "results_file": str(output_file),
 
@@ -795,6 +870,12 @@ class TestDataSet:
             print(
                 "Report not generated: "
                 "no evaluations completed successfully."
+            )
+
+        if guard.stopped:
+            raise RateLimitExhausted(
+                f"Batch stopped early: {guard.stop_reason}. "
+                f"Partial results are in {output_dir}"
             )
 
         return {
