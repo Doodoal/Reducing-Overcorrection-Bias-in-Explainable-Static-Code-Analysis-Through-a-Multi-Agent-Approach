@@ -10,7 +10,7 @@ def get_path(dataset) -> Path:
     return BASE_DIR / "dataset" / dataset / f"{dataset}.jsonl"
 
 
-TEST = TestDataSet("test.jsonl", "2 first tests of quickbugs")
+TEST = TestDataSet("test.jsonl", "test-df")
 
 QUIXBUGS = TestDataSet(get_path("quixbugs"), "quixbugs")
 HUMAN_EVAL = TestDataSet(get_path("humaneval"), "human eval")

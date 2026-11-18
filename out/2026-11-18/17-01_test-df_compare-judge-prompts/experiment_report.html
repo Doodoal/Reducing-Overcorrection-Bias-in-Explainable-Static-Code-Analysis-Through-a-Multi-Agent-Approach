@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiment Report - 17-01_test-df_compare-judge-prompts</title>
+    <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px; background: #f4f6f9; color: #202938;
+           font-family: Arial, Helvetica, sans-serif; }
+    .container { max-width: 1400px; margin: auto; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    h2 { margin: 0 0 18px; font-size: 22px; }
+    h3 { margin: 26px 0 8px; }
+    h4 { margin: 0 0 6px; }
+    section, header { background: white; border-radius: 12px; padding: 26px 30px; margin-bottom: 24px; }
+    header p, .statement, .fixed { color: #586579; line-height: 1.5; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: #64748b; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card { border-radius: 10px; padding: 16px 18px; border: 1px solid #e1e7ef; border-left-width: 6px; }
+    .card h3 { margin: 0 0 8px; font-size: 15px; }
+    .card p { margin: 8px 0 0; font-size: 13px; color: #475569; line-height: 1.45; }
+    .supported { border-left-color: #16a34a; }
+    .not-supported { border-left-color: #dc2626; }
+    .inconclusive { border-left-color: #94a3b8; }
+    .status { font-size: 13px; letter-spacing: .04em; }
+    .pill { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px;
+            border-radius: 999px; background: #e2e8f0; color: #334155; vertical-align: middle; }
+    .pill.supported { background: #dcfce7; color: #166534; }
+    .pill.not-supported { background: #fee2e2; color: #991b1b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e5eaf1; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-size: 12px; color: #475569; }
+    td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ci, .sub { color: #64748b; font-size: 11px; font-weight: normal; }
+    .prompts { font-size: 12px; color: #475569; }
+    .rate { margin-bottom: 4px; }
+    .bar { height: 5px; background: #eef2f7; border-radius: 3px; min-width: 90px; }
+    .bar span { display: block; height: 100%; background: #6366f1; border-radius: 3px; }
+    .comparison { border: 1px solid #e1e7ef; border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+    .comparison.significant { border-color: #86efac; background: #f7fef9; }
+    .test { font-size: 13px; }
+    .notice { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px;
+              padding: 10px 12px; font-size: 13px; }
+    .error { color: #b91c1c; font-size: 12px; margin-top: 4px; }
+    a { color: #4338ca; }
+    @media (max-width: 700px) { body { padding: 12px; } section, header { padding: 18px 16px; } }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="eyebrow">Experiment report</div>
+        <h1>17-01_test-df_compare-judge-prompts</h1>
+        <p>4 experiment(s) on test-df.
+           Decisions use exact McNemar tests at &alpha; = 0.05,
+           with 95% confidence intervals.
+           Generated 2026-11-18 17:24.</p>
+    </header>
+
+    <section>
+        <h2>Hypotheses at a glance</h2>
+        <div class="cards">
+        <div class="card not-supported">
+            <h3>H1: The workflow lowers the FNR</h3>
+            <strong class="status">NOT SUPPORTED</strong>
+            <p>Supported in 0 of 4 experiment(s).</p>
+        </div>
+        <div class="card not-supported">
+            <h3>H2: The workflow lowers the FPR</h3>
+            <strong class="status">NOT SUPPORTED</strong>
+            <p>Supported in 0 of 4 experiment(s).</p>
+        </div>
+        <div class="card inconclusive">
+            <h3>H3: Some flows have a lower FNR than others</h3>
+            <strong class="status">NOT TESTABLE</strong>
+            <p>No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p>
+        </div>
+        <div class="card inconclusive">
+            <h3>H4: Some models have a lower FNR than others</h3>
+            <strong class="status">NOT TESTABLE</strong>
+            <p>No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p>
+        </div>
+        <div class="card not-supported">
+            <h3>H5: Some prompt sets have a lower FNR than others</h3>
+            <strong class="status">NOT SUPPORTED</strong>
+            <p>1 comparison(s), none significant after correction.</p>
+        </div>
+        <div class="card inconclusive">
+            <h3>H6: Some flows have a lower FPR than others</h3>
+            <strong class="status">NOT TESTABLE</strong>
+            <p>No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p>
+        </div>
+        <div class="card inconclusive">
+            <h3>H7: Some models have a lower FPR than others</h3>
+            <strong class="status">NOT TESTABLE</strong>
+            <p>No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p>
+        </div>
+        <div class="card not-supported">
+            <h3>H8: Some prompt sets have a lower FPR than others</h3>
+            <strong class="status">NOT SUPPORTED</strong>
+            <p>1 comparison(s), none significant after correction.</p>
+        </div></div>
+    </section>
+
+    <section>
+        <h2>Experiments</h2>
+        <p class="statement">Workflow (final verdict) metrics. Click an experiment for its own detailed report.</p>
+        <div class="table-wrap">
+        <table>
+            <thead><tr>
+                <th>#</th><th>Experiment</th><th>Dataset</th><th>Flow</th><th>Model</th>
+                <th>Prompt sets<br><span class="sub">defense / prosecution / judge</span></th>
+                <th>Evaluated</th><th>Accuracy</th><th>FNR [CI]</th><th>FPR [CI]</th>
+                <th>F1</th><th>MCC</th><th>Judge rate</th>
+            </tr></thead>
+            <tbody>
+            <tr>
+                <td class="num">1</td>
+                <td><a href="01_baseline/report.html">Baseline</a></td>
+                <td>test-df</td>
+                <td>Baseline flow</td>
+                <td>gemini-3.5-flash-lite</td>
+                <td class="prompts">Baseline<br>Baseline<br>Baseline</td>
+                <td class="num">31/32</td>
+                <td class="num">87.1%</td>
+                <td class="num">
+        <div class="rate">12.5%
+            <span class="ci">[3.5%, 36.0%]</span></div>
+        <div class="bar"><span style="width:12.5%"></span></div>
+    </td>
+                <td class="num">
+        <div class="rate">13.3%
+            <span class="ci">[3.7%, 37.9%]</span></div>
+        <div class="bar"><span style="width:13.3%"></span></div>
+    </td>
+                <td class="num">87.5%</td>
+                <td class="num">0.742</td>
+                <td class="num">16.1%</td>
+            </tr>
+            <tr>
+                <td class="num">2</td>
+                <td><a href="02_baseline-with-detailed-judgement/report.html">Baseline with detailed judgement</a></td>
+                <td>test-df</td>
+                <td>Baseline flow</td>
+                <td>gemini-3.5-flash-lite</td>
+                <td class="prompts">Baseline<br>Baseline<br>Baseline with Steps</td>
+                <td class="num">31/32</td>
+                <td class="num">93.5%</td>
+                <td class="num">
+        <div class="rate">6.2%
+            <span class="ci">[1.1%, 28.3%]</span></div>
+        <div class="bar"><span style="width:6.2%"></span></div>
+    </td>
+                <td class="num">
+        <div class="rate">6.7%
+            <span class="ci">[1.2%, 29.8%]</span></div>
+        <div class="bar"><span style="width:6.7%"></span></div>
+    </td>
+                <td class="num">93.8%</td>
+                <td class="num">0.871</td>
+                <td class="num">22.6%</td>
+            </tr>
+            <tr>
+                <td class="num">3</td>
+                <td><a href="03_fully-explainable-baseline/report.html">Fully explainable baseline</a></td>
+                <td>test-df</td>
+                <td>Baseline flow</td>
+                <td>gemini-3.5-flash-lite</td>
+                <td class="prompts">Baseline<br>Baseline<br>Baseline</td>
+                <td class="num">32/32</td>
+                <td class="num">87.5%</td>
+                <td class="num">
+        <div class="rate">12.5%
+            <span class="ci">[3.5%, 36.0%]</span></div>
+        <div class="bar"><span style="width:12.5%"></span></div>
+    </td>
+                <td class="num">
+        <div class="rate">12.5%
+            <span class="ci">[3.5%, 36.0%]</span></div>
+        <div class="bar"><span style="width:12.5%"></span></div>
+    </td>
+                <td class="num">87.5%</td>
+                <td class="num">0.750</td>
+                <td class="num">3.1%</td>
+            </tr>
+            <tr>
+                <td class="num">4</td>
+                <td><a href="04_fully-explainable-baseline-with-detailed-judgement/report.html">Fully explainable baseline with detailed judgement</a><div class="error">Batch stopped early: daily quota reached (rate limit (GenerateRequestsPerDayPerProjectPerModel-FreeTier, retry in 34551s)). Partial results are in out\2026-11-18\17-01_test-df_compare-judge-prompts\04_fully-explainable-baseline-with-detailed-judgement</div></td>
+                <td>test-df</td>
+                <td>Baseline flow</td>
+                <td>gemini-3.5-flash-lite</td>
+                <td class="prompts">Baseline<br>Baseline<br>Baseline with Steps</td>
+                <td class="num">18/32</td>
+                <td class="num">94.4%</td>
+                <td class="num">
+        <div class="rate">0.0%
+            <span class="ci">[0.0%, 29.9%]</span></div>
+        <div class="bar"><span style="width:1.0%"></span></div>
+    </td>
+                <td class="num">
+        <div class="rate">11.1%
+            <span class="ci">[2.0%, 43.5%]</span></div>
+        <div class="bar"><span style="width:11.1%"></span></div>
+    </td>
+                <td class="num">94.7%</td>
+                <td class="num">0.894</td>
+                <td class="num">5.6%</td>
+            </tr></tbody>
+        </table></div>
+    </section>
+
+    <section>
+        <h2>Workflow vs single agents (H1, H2)</h2>
+        <div class="table-wrap">
+        <h3>H1: The workflow lowers the FNR</h3>
+        <p class="statement">The agentic workflow has a lower false negative rate (FNR) than both the Defense agent and the Prosecution agent. FNR is the share of correct implementations that were wrongly flagged as buggy.</p>
+        <table>
+            <thead><tr>
+                <th>Experiment</th><th>Items</th><th>Workflow FNR</th><th>Defense FNR</th>
+                <th>Prosecution FNR</th><th>p (IU)</th><th>p (Holm, all experiments)</th>
+                <th>P(workflow better)</th><th>Result</th>
+            </tr></thead>
+            <tbody>
+        <tr>
+            <td>Baseline</td>
+            <td class="num">16</td>
+            <td class="num">12.5%</td>
+            <td class="num">12.5%</td>
+            <td class="num">18.8%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Baseline with detailed judgement</td>
+            <td class="num">16</td>
+            <td class="num">6.2%</td>
+            <td class="num">6.2%</td>
+            <td class="num">31.2%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Fully explainable baseline</td>
+            <td class="num">16</td>
+            <td class="num">12.5%</td>
+            <td class="num">12.5%</td>
+            <td class="num">12.5%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Fully explainable baseline with detailed judgement</td>
+            <td class="num">9</td>
+            <td class="num">0.0%</td>
+            <td class="num">0.0%</td>
+            <td class="num">0.0%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr></tbody>
+        </table>
+        <h3>H2: The workflow lowers the FPR</h3>
+        <p class="statement">The agentic workflow has a lower false positive rate (FPR) than both the Defense agent and the Prosecution agent. FPR is the share of buggy implementations that were wrongly accepted as correct.</p>
+        <table>
+            <thead><tr>
+                <th>Experiment</th><th>Items</th><th>Workflow FPR</th><th>Defense FPR</th>
+                <th>Prosecution FPR</th><th>p (IU)</th><th>p (Holm, all experiments)</th>
+                <th>P(workflow better)</th><th>Result</th>
+            </tr></thead>
+            <tbody>
+        <tr>
+            <td>Baseline</td>
+            <td class="num">15</td>
+            <td class="num">13.3%</td>
+            <td class="num">13.3%</td>
+            <td class="num">26.7%</td>
+            <td class="num">0.7500</td>
+            <td class="num">1.0000</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Baseline with detailed judgement</td>
+            <td class="num">15</td>
+            <td class="num">6.7%</td>
+            <td class="num">0.0%</td>
+            <td class="num">20.0%</td>
+            <td class="num">1.0000</td>
+            <td class="num">1.0000</td>
+            <td class="num">25.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Fully explainable baseline</td>
+            <td class="num">16</td>
+            <td class="num">12.5%</td>
+            <td class="num">12.5%</td>
+            <td class="num">18.8%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">50.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr>
+        <tr>
+            <td>Fully explainable baseline with detailed judgement</td>
+            <td class="num">9</td>
+            <td class="num">11.1%</td>
+            <td class="num">0.0%</td>
+            <td class="num">11.1%</td>
+            <td class="num">N/A</td>
+            <td class="num">N/A</td>
+            <td class="num">25.0%</td>
+            <td><span class="pill not-supported">NOT SUPPORTED</span> <span class="sub">(too few items to reach significance)</span></td>
+        </tr></tbody>
+        </table></div>
+    </section>
+
+    <section>
+        <h2>Comparisons between configurations (H3-H8)</h2>
+        <div class="table-wrap"><h3>H3: Some flows have a lower FNR than others <span class="pill inconclusive">NOT TESTABLE</span></h3>
+<p class="statement">Among experiments that differ only in their flow, the workflow&#x27;s false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every flow.</p>
+<p class="notice">No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p><h3>H4: Some models have a lower FNR than others <span class="pill inconclusive">NOT TESTABLE</span></h3>
+<p class="statement">Among experiments that differ only in their model, the workflow&#x27;s false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every model.</p>
+<p class="notice">No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p><h3>H5: Some prompt sets have a lower FNR than others <span class="pill not-supported">NOT SUPPORTED</span></h3>
+<p class="statement">Among experiments that differ only in their prompt set, the workflow&#x27;s false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every prompt set.</p>
+
+            <div class="comparison ">
+                <h4>Judge prompt set compared, on 16 paired item(s)</h4>
+                <p class="fixed">Fixed: Dataset: <strong>test-df</strong>, Flow: <strong>Baseline flow</strong>, Model: <strong>gemini-3.5-flash-lite</strong>, Defense prompt set: <strong>Baseline</strong>, Prosecution prompt set: <strong>Baseline</strong></p>
+                <table>
+                    <thead><tr><th>Judge prompt set</th><th>Experiment</th><th>Errors</th><th>FNR [CI]</th></tr></thead>
+                    <tbody>
+            <tr>
+                <td>Baseline</td>
+                <td>Baseline</td>
+                <td class="num">2/16</td>
+                <td class="num">
+        <div class="rate">12.5%
+            <span class="ci">[3.5%, 36.0%]</span></div>
+        <div class="bar"><span style="width:12.5%"></span></div>
+    </td>
+            </tr>
+            <tr>
+                <td>Baseline with Steps <span class="pill supported">lowest</span></td>
+                <td>Baseline with detailed judgement</td>
+                <td class="num">1/16</td>
+                <td class="num">
+        <div class="rate">6.2%
+            <span class="ci">[1.1%, 28.3%]</span></div>
+        <div class="bar"><span style="width:6.2%"></span></div>
+    </td>
+            </tr></tbody>
+                </table>
+                <p class="test">McNemar (exact, two-sided): p = <strong>1.0000</strong>,
+                    Holm-adjusted across H3-H8: <strong>1.0000</strong>
+                    (not significant at &alpha; = 0.05)</p>
+                
+                <table>
+                    <thead><tr><th>Pair (A vs B)</th><th>FNR A vs B</th><th>Only A erred / only B erred</th>
+                        <th>A &minus; B [95% CI]</th><th>p (two-sided)</th><th>p (Holm, within comparison)</th></tr></thead>
+                    <tbody>
+            <tr>
+                <td>Baseline vs Baseline with Steps</td>
+                <td class="num">12.5% vs 6.2%</td>
+                <td class="num">1 / 0</td>
+                <td class="num">+6.2 pp <span class="ci">[-15.0, +28.8]</span></td>
+                <td class="num">1.0000</td>
+                <td class="num">1.0000</td>
+            </tr></tbody>
+                </table>
+            </div><h3>H6: Some flows have a lower FPR than others <span class="pill inconclusive">NOT TESTABLE</span></h3>
+<p class="statement">Among experiments that differ only in their flow, the workflow&#x27;s false positive rate (buggy code accepted as correct) is not the same for every flow.</p>
+<p class="notice">No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p><h3>H7: Some models have a lower FPR than others <span class="pill inconclusive">NOT TESTABLE</span></h3>
+<p class="statement">Among experiments that differ only in their model, the workflow&#x27;s false positive rate (buggy code accepted as correct) is not the same for every model.</p>
+<p class="notice">No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed.</p><h3>H8: Some prompt sets have a lower FPR than others <span class="pill not-supported">NOT SUPPORTED</span></h3>
+<p class="statement">Among experiments that differ only in their prompt set, the workflow&#x27;s false positive rate (buggy code accepted as correct) is not the same for every prompt set.</p>
+
+            <div class="comparison ">
+                <h4>Judge prompt set compared, on 15 paired item(s)</h4>
+                <p class="fixed">Fixed: Dataset: <strong>test-df</strong>, Flow: <strong>Baseline flow</strong>, Model: <strong>gemini-3.5-flash-lite</strong>, Defense prompt set: <strong>Baseline</strong>, Prosecution prompt set: <strong>Baseline</strong></p>
+                <table>
+                    <thead><tr><th>Judge prompt set</th><th>Experiment</th><th>Errors</th><th>FPR [CI]</th></tr></thead>
+                    <tbody>
+            <tr>
+                <td>Baseline</td>
+                <td>Baseline</td>
+                <td class="num">2/15</td>
+                <td class="num">
+        <div class="rate">13.3%
+            <span class="ci">[3.7%, 37.9%]</span></div>
+        <div class="bar"><span style="width:13.3%"></span></div>
+    </td>
+            </tr>
+            <tr>
+                <td>Baseline with Steps <span class="pill supported">lowest</span></td>
+                <td>Baseline with detailed judgement</td>
+                <td class="num">1/15</td>
+                <td class="num">
+        <div class="rate">6.7%
+            <span class="ci">[1.2%, 29.8%]</span></div>
+        <div class="bar"><span style="width:6.7%"></span></div>
+    </td>
+            </tr></tbody>
+                </table>
+                <p class="test">McNemar (exact, two-sided): p = <strong>1.0000</strong>,
+                    Holm-adjusted across H3-H8: <strong>1.0000</strong>
+                    (not significant at &alpha; = 0.05)</p>
+                
+                <table>
+                    <thead><tr><th>Pair (A vs B)</th><th>FPR A vs B</th><th>Only A erred / only B erred</th>
+                        <th>A &minus; B [95% CI]</th><th>p (two-sided)</th><th>p (Holm, within comparison)</th></tr></thead>
+                    <tbody>
+            <tr>
+                <td>Baseline vs Baseline with Steps</td>
+                <td class="num">13.3% vs 6.7%</td>
+                <td class="num">1 / 0</td>
+                <td class="num">+6.7 pp <span class="ci">[-15.7, +30.2]</span></td>
+                <td class="num">1.0000</td>
+                <td class="num">1.0000</td>
+            </tr></tbody>
+                </table>
+            </div></div>
+    </section>
+
+    <section>
+        <h2>Methods</h2>
+        
+<ul>
+    <li><strong>Classes.</strong> A correct implementation is the positive class. FNR is the share of
+        correct implementations the workflow flagged as buggy (over-correction); FPR is the share of
+        buggy implementations it accepted. 95% intervals on single rates are Wilson score intervals.</li>
+    <li><strong>H1/H2</strong> use the same test as each experiment's own report: one-sided paired McNemar
+        tests of the workflow against each single agent on the same items, combined with an
+        intersection-union test (the workflow must beat <em>both</em> agents, so the larger p-value counts).
+        Here, Holm's correction runs across H1 and H2 in <em>all</em> experiments, so these p-values can be
+        larger than in a single experiment's report.</li>
+    <li><strong>H3-H8</strong> compare experiments that differ only in the tested factor: same dataset and
+        same other settings. Their evaluations are paired by item (only items every compared experiment
+        evaluated successfully are used). Two configurations: two-sided exact (or mid-p) McNemar test.
+        More than two: Cochran's Q test, then pairwise McNemar tests. Differences come with Newcombe
+        paired intervals; a positive A &minus; B means B makes fewer errors.</li>
+    <li><strong>Multiple testing.</strong> The omnibus tests of H3-H8 form one family, Holm-corrected
+        together. Pairwise tests are Holm-corrected within their comparison. A hypothesis is supported
+        when at least one comparison is significant after correction.</li>
+    <li><strong>Not testable</strong> means no two experiments differ in that factor alone: for example,
+        comparing models needs experiments with different models and the same dataset, flow and prompts.</li>
+</ul>
+
+    </section>
+</div>
+</body>
+</html>

@@ -53,6 +53,7 @@ button{cursor:pointer}
 .case-evals{display:flex;gap:5px;margin-top:8px}
 .eval-dot{font-size:10px;border-radius:5px;padding:3px 6px;background:#fff;border:1px solid var(--line);color:var(--muted)}
 .eval-dot.selected{border-color:var(--accent);color:var(--accent);background:#fff}
+.eval-dot .judge-mark,.tab .judge-mark{color:var(--amber);font-weight:800}
 .main{display:flex;flex-direction:column;gap:15px}
 .empty{min-height:65vh;display:grid;place-items:center;text-align:center;padding:40px}
 .empty-inner{max-width:390px}
@@ -76,6 +77,7 @@ button{cursor:pointer}
 .tabs{display:flex;gap:5px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:7px 11px;border-radius:8px;font-size:11px;font-weight:700}
 .tab.active{background:var(--accent-soft);border-color:#d8dcff;color:var(--accent)}
+.tab.no-messages:not(.active){opacity:.6}
 .grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .section{padding:17px 18px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
@@ -102,6 +104,28 @@ button{cursor:pointer}
 .message-details{border-top:1px solid var(--line);padding:7px 10px}
 .message-details summary{font-size:10px;color:var(--muted);cursor:pointer}
 .message-details pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#526071;margin:8px 0 0}
+.attr .value.md,.explanation.md,.message-content.md{white-space:normal}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 8px}
+.md h4,.md h5,.md h6{margin:12px 0 5px;line-height:1.3;color:var(--ink)}
+.md h4{font-size:14px}
+.md h5{font-size:13px}
+.md h6{font-size:12px}
+.md ul,.md ol{margin:0 0 8px;padding-left:22px}
+.md li+li{margin-top:3px}
+.md li>p{margin:0}
+.md li>ul,.md li>ol{margin:3px 0 0}
+.md code{font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:#e9edf4;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.md pre.md-code{margin:0 0 8px;padding:10px 11px;background:#f0f3f8;border:1px solid var(--line);border-radius:7px;white-space:pre;overflow-wrap:normal;overflow-x:auto;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.md pre.md-code code{background:none;padding:0;overflow-wrap:normal}
+.md blockquote{margin:0 0 8px;padding:1px 0 1px 11px;border-left:3px solid #cdd5e1;color:#526071}
+.md hr{border:0;border-top:1px solid var(--line);margin:11px 0}
+.md a{color:var(--accent)}
+.md .md-table{overflow-x:auto;margin:0 0 8px}
+.md table{border-collapse:collapse;font-size:11px}
+.md th,.md td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--soft)}
 .no-history{padding:32px;text-align:center;color:var(--muted);font-size:12px}
 .raw details{padding:13px 16px}
 .raw summary{font-size:12px;font-weight:700;cursor:pointer}
@@ -167,7 +191,7 @@ button{cursor:pointer}
       <div class="empty-inner">
         <div class="empty-icon">⌕</div>
         <h2>Explore an evaluation run</h2>
-        <p>Load your <code>results.jsonl</code> file to browse test cases, inspect every verdict and explanation, and read the Defense and Prosecution chat histories.</p>
+        <p>Load your <code>results.jsonl</code> file to browse test cases, inspect every verdict and explanation, and read the Defense, Prosecution and Judge chat histories.</p>
         <button class="btn primary" id="emptyOpenBtn" type="button">Choose results file</button>
         <div class="dropzone" id="dropzone" style="margin-top:15px">Or drag and drop a .jsonl file here</div>
       </div>
@@ -242,6 +266,203 @@ button{cursor:pointer}
     return String(value);
   };
 
+  // Markdown renderer for agent responses. Model text is untrusted: everything
+  // is escaped before tags are added, and only http(s) links become links.
+  const MD = {
+    fence: /^ {0,3}(`{3,}|~{3,})(.*)$/,
+    heading: /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/,
+    rule: /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/,
+    quote: /^ {0,3}> ?/,
+    list: /^( {0,3})([-*+]|\d{1,9}[.)])[ \t]+(.*)$/,
+    tableRule: /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/
+  };
+
+  function mdInline(text) {
+    const kept = [];
+    const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+    const withoutTags = text.replace(/\u0000/g, "")
+      .replace(/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (_, ticks, code) =>
+        keep(`<code>${esc(code.length > 2 && code.startsWith(" ") && code.endsWith(" ") ? code.slice(1, -1) : code)}</code>`))
+      .replace(/\\([\\`*_{}[\]()#+\-.!|~>])/g, (_, character) => keep(esc(character)))
+      .replace(/!?\[([^\]\n]+)\]\((https?:\/\/[^\s()<>]+)(?:[ \t]+"[^"\n]*")?\)/g, (_, label, url) =>
+        keep(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">`) + label + keep("</a>"));
+
+    // "__" is left alone so that Python names such as __init__ stay intact.
+    return esc(withoutTags)
+      .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*(?!\*)/g, "<strong>$1</strong>")
+      .replace(/(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])/g, "<em>$1</em>")
+      .replace(/(?<![\w_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w_])/g, "<em>$1</em>")
+      .replace(/~~(?=\S)(.+?)(?<=\S)~~/g, "<del>$1</del>")
+      .replace(/\n/g, "<br>")
+      .replace(/\u0000(\d+)\u0000/g, (_, index) => kept[Number(index)]);
+  }
+
+  function mdFence(line) {
+    const match = line.match(MD.fence);
+    return match && !(match[1][0] === "`" && match[2].includes("`")) ? match : null;
+  }
+
+  function mdRow(line) {
+    const row = line.trim().replace(/^\|/, "");
+    const cells = [];
+    let cell = "";
+    let inCode = false;
+    for (let i = 0; i < row.length; i++) {
+      if (row[i] === "\\" && row[i + 1] === "|") {
+        cell += inCode ? "|" : "\\|";
+        i++;
+      } else if (row[i] === "|" && !inCode) {
+        cells.push(cell.trim());
+        cell = "";
+      } else {
+        if (row[i] === "`") inCode = !inCode;
+        cell += row[i];
+      }
+    }
+    if (cell.trim()) cells.push(cell.trim());
+    return cells;
+  }
+
+  function mdTableStart(lines, i) {
+    const rule = lines[i + 1];
+    return lines[i].includes("|") && rule !== undefined && rule.includes("|") && rule.includes("-")
+      && MD.tableRule.test(rule) && mdRow(lines[i]).length === mdRow(rule).length;
+  }
+
+  function mdStartsBlock(lines, i) {
+    const line = lines[i];
+    return Boolean(mdFence(line)) || MD.heading.test(line) || MD.rule.test(line)
+      || MD.quote.test(line) || MD.list.test(line) || mdTableStart(lines, i);
+  }
+
+  function mdTable(lines, start) {
+    const header = mdRow(lines[start]);
+    const aligns = mdRow(lines[start + 1]).map(cell =>
+      cell.startsWith(":") && cell.endsWith(":") ? "center" : cell.endsWith(":") ? "right" : "left");
+    const renderRow = (cells, tag) => "<tr>" + header.map((_, column) =>
+      `<${tag} style="text-align:${aligns[column]}">${mdInline(cells[column] || "")}</${tag}>`).join("") + "</tr>";
+
+    let i = start + 2;
+    const rows = [];
+    while (i < lines.length && lines[i].trim() && lines[i].includes("|")) rows.push(renderRow(mdRow(lines[i++]), "td"));
+    return {
+      html: `<div class="md-table"><table><thead>${renderRow(header, "th")}</thead><tbody>${rows.join("")}</tbody></table></div>`,
+      next: i
+    };
+  }
+
+  function mdList(lines, start) {
+    const first = lines[start].match(MD.list);
+    const ordered = /\d/.test(first[2]);
+    const indentOf = line => line.length - line.trimStart().length;
+    const items = [];
+    let i = start;
+
+    while (i < lines.length) {
+      const match = lines[i].match(MD.list);
+      if (!match || MD.rule.test(lines[i]) || /\d/.test(match[2]) !== ordered) break;
+
+      // Models often indent nested items by two spaces, even under "1. ".
+      const width = lines[i].length - match[3].length;
+      const inner = match[1].length + 2;
+      const item = [match[3]];
+      i++;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        if (!line.trim()) {
+          let next = i + 1;
+          while (next < lines.length && !lines[next].trim()) next++;
+          if (next >= lines.length || indentOf(lines[next]) < inner) break;
+          item.push("");
+          i = next;
+        } else if (indentOf(line) >= inner) {
+          item.push(line.slice(Math.min(indentOf(line), width)));
+          i++;
+        } else if (mdStartsBlock(lines, i)) {
+          break;
+        } else {
+          item.push(line.trim());
+          i++;
+        }
+      }
+      items.push(item);
+
+      let next = i;
+      while (next < lines.length && !lines[next].trim()) next++;
+      if (next >= lines.length || !MD.list.test(lines[next])) break;
+      i = next;
+    }
+
+    const number = ordered ? parseInt(first[2], 10) : 1;
+    const tag = ordered ? "ol" : "ul";
+    const body = items.map(item => `<li>${mdBlocks(item)}</li>`).join("");
+    return { html: `<${tag}${number !== 1 ? ` start="${number}"` : ""}>${body}</${tag}>`, next: i };
+  }
+
+  function mdBlocks(lines) {
+    const html = [];
+    const codeBlock = code => `<pre class="md-code"><code>${esc(code)}</code></pre>`;
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+
+      const fence = mdFence(line);
+      const heading = line.match(MD.heading);
+      if (fence) {
+        const close = new RegExp(`^ {0,3}${fence[1][0]}{${fence[1].length},}[ \\t]*$`);
+        const code = [];
+        i++;
+        while (i < lines.length && !close.test(lines[i])) code.push(lines[i++]);
+        i++;
+        html.push(codeBlock(code.join("\n")));
+      } else if (/^ {4}/.test(line)) {
+        const code = [];
+        while (i < lines.length && (/^ {4}/.test(lines[i]) || !lines[i].trim())) code.push(lines[i++].slice(4));
+        while (!code[code.length - 1].trim()) code.pop();
+        html.push(codeBlock(code.join("\n")));
+      } else if (heading) {
+        // Levels 4-6, so that responses stay below the headings of the page.
+        const level = Math.min(heading[1].length + 3, 6);
+        html.push(`<h${level}>${mdInline(heading[2])}</h${level}>`);
+        i++;
+      } else if (MD.rule.test(line)) {
+        html.push("<hr>");
+        i++;
+      } else if (MD.quote.test(line)) {
+        const quoted = [];
+        while (i < lines.length && MD.quote.test(lines[i])) quoted.push(lines[i++].replace(MD.quote, ""));
+        html.push(`<blockquote>${mdBlocks(quoted)}</blockquote>`);
+      } else if (mdTableStart(lines, i)) {
+        const table = mdTable(lines, i);
+        html.push(table.html);
+        i = table.next;
+      } else if (MD.list.test(line)) {
+        const list = mdList(lines, i);
+        html.push(list.html);
+        i = list.next;
+      } else {
+        const paragraph = [line.trim()];
+        i++;
+        while (i < lines.length && lines[i].trim() && !mdStartsBlock(lines, i)) paragraph.push(lines[i++].trim());
+        html.push(`<p>${mdInline(paragraph.join("\n"))}</p>`);
+      }
+    }
+    return html.join("");
+  }
+
+  function renderMarkdown(value) {
+    if (typeof value !== "string" || !value.trim()) return esc(pretty(value));
+    try {
+      const lines = value.replace(/\r\n?/g, "\n").replace(/^\t+/gm, tabs => "    ".repeat(tabs.length)).split("\n");
+      return mdBlocks(lines);
+    } catch (error) {
+      return `<div style="white-space:pre-wrap">${esc(value)}</div>`;
+    }
+  }
+
   function verdictPill(value) {
     if (value === true) return '<span class="pill good">Correct</span>';
     if (value === false) return '<span class="pill bad">Buggy</span>';
@@ -253,6 +474,16 @@ button{cursor:pointer}
     if (expected === true) return "Canonical";
     if (expected === false) return "Buggy";
     return record.evaluation_id || "Evaluation";
+  }
+
+  const hasJudgeHistory = record => Array.isArray(record.judge_history) && record.judge_history.length > 0;
+
+  const judgeMark = record => hasJudgeHistory(record) ? ' <span class="judge-mark">· Judge</span>' : "";
+
+  // Open the evaluation the judge worked on when that is what the user is reading.
+  function preferredEvaluation(group) {
+    if (selectedHistory !== "judge" && $("judgeFilter").value !== "yes") return 0;
+    return Math.max(0, group.records.findIndex(hasJudgeHistory));
   }
 
   function groupRecords(rows) {
@@ -304,6 +535,7 @@ button{cursor:pointer}
 
     selectedGroup = groups[0] || null;
     selectedEvaluation = 0;
+    selectedHistory = "defense";
     renderList();
     renderDetail();
 
@@ -354,7 +586,7 @@ button{cursor:pointer}
       const types = [...new Set(group.records.map(r => r.bug_type).filter(Boolean))].join(", ");
       const finalPills = group.records.map(r => verdictPill(r.final_verdict)).join("");
       const evals = group.records.map((r, i) =>
-        `<span class="eval-dot ${active && selectedEvaluation === i ? "selected" : ""}">${esc(evaluationLabel(r))}</span>`
+        `<span class="eval-dot ${active && selectedEvaluation === i ? "selected" : ""}">${esc(evaluationLabel(r))}${judgeMark(r)}</span>`
       ).join("");
       return `<button class="case-item ${active ? "active" : ""}" data-id="${esc(group.id)}" type="button">
         <div class="case-top"><span class="case-id">${esc(group.id)}</span><span class="count">${group.records.length} eval${group.records.length === 1 ? "" : "s"}</span></div>
@@ -367,16 +599,16 @@ button{cursor:pointer}
     $("caseList").querySelectorAll(".case-item").forEach(button => {
       button.addEventListener("click", () => {
         selectedGroup = groups.find(g => g.id === button.dataset.id);
-        selectedEvaluation = 0;
-        selectedHistory = "defense";
+        selectedEvaluation = preferredEvaluation(selectedGroup);
         renderList();
         renderDetail();
       });
     });
   }
 
-  function attr(label, value, wide=false) {
-    return `<div class="attr ${wide ? "wide" : ""}"><label>${esc(label)}</label><div class="value">${esc(pretty(value))}</div></div>`;
+  function attr(label, value, wide=false, markdown=false) {
+    const content = markdown ? renderMarkdown(value) : esc(pretty(value));
+    return `<div class="attr ${wide ? "wide" : ""}"><label>${esc(label)}</label><div class="value ${markdown ? "md" : ""}">${content}</div></div>`;
   }
 
   function renderDetail() {
@@ -399,12 +631,11 @@ button{cursor:pointer}
     ].map(([k,v]) => `<div class="stat"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
 
     $("evaluationTabs").innerHTML = group.records.map((record, i) =>
-      `<button class="tab ${i === selectedEvaluation ? "active" : ""}" data-index="${i}" type="button">${esc(evaluationLabel(record))}</button>`
+      `<button class="tab ${i === selectedEvaluation ? "active" : ""}" data-index="${i}" type="button">${esc(evaluationLabel(record))}${judgeMark(record)}</button>`
     ).join("");
     $("evaluationTabs").querySelectorAll("button").forEach(button => {
       button.addEventListener("click", () => {
         selectedEvaluation = Number(button.dataset.index);
-        selectedHistory = "defense";
         renderDetail();
         renderList();
       });
@@ -421,8 +652,9 @@ button{cursor:pointer}
       attr("Agents agreed", r.agreement) +
       attr("Judge needed", r.judge_needed) +
       attr("Judge winner", r.winner) +
-      attr("Defense result", r.defense_result, true) +
-      attr("Prosecution result", r.prosecution_result, true) +
+      attr("Defense result", r.defense_result, true, true) +
+      attr("Prosecution result", r.prosecution_result, true, true) +
+      attr("Judge result", r.judge_result, true, true) +
       attr("Attempts", r.attempts);
 
     const explanations = [
@@ -431,32 +663,39 @@ button{cursor:pointer}
       ["Final verdict explanation", r.final_verdict_explanation]
     ];
     $("explanations").innerHTML = explanations.map(([title, value]) =>
-      `<div style="margin-bottom:12px"><div class="section-note" style="margin-bottom:5px">${esc(title)}</div><div class="explanation">${esc(pretty(value))}</div></div>`
+      `<div style="margin-bottom:12px"><div class="section-note" style="margin-bottom:5px">${esc(title)}</div><div class="explanation md">${renderMarkdown(value)}</div></div>`
     ).join("");
 
-    const availableHistories = [
-      ["defense", "Defense", r.defense_history],
-      ["prosecution", "Prosecution", r.prosecution_history],
-      ["judge", "Judge", r.judge_history]
-    ].filter(([key, label, history]) => Array.isArray(history) && history.length);
+    renderHistoryTabs(r);
+    renderHistory(r);
+    $("rawJson").textContent = JSON.stringify(r, null, 2);
+  }
 
-    if (!availableHistories.some(h => h[0] === selectedHistory)) {
-      selectedHistory = availableHistories[0]?.[0] || "defense";
-    }
-
-    $("historyTabs").innerHTML = availableHistories.map(([key, label, history]) =>
-      `<button class="tab ${key === selectedHistory ? "active" : ""}" data-history="${key}" type="button">${label} <span class="count">(${history.length})</span></button>`
-    ).join("");
+  // All three tabs are always shown, so the judge's tab does not come and go.
+  function renderHistoryTabs(record) {
+    $("historyTabs").innerHTML = [
+      ["defense", "Defense", record.defense_history],
+      ["prosecution", "Prosecution", record.prosecution_history],
+      ["judge", "Judge", record.judge_history]
+    ].map(([key, label, history]) => {
+      const count = Array.isArray(history) ? history.length : 0;
+      return `<button class="tab ${key === selectedHistory ? "active" : ""} ${count ? "" : "no-messages"}" data-history="${key}" type="button">${label} <span class="count">(${count})</span></button>`;
+    }).join("");
 
     $("historyTabs").querySelectorAll("button").forEach(button => {
       button.addEventListener("click", () => {
         selectedHistory = button.dataset.history;
-        renderHistory(r);
+        renderHistoryTabs(record);
+        renderHistory(record);
       });
     });
+  }
 
-    renderHistory(r);
-    $("rawJson").textContent = JSON.stringify(r, null, 2);
+  function emptyHistoryMessage(record, label) {
+    if (selectedHistory !== "judge") return `No ${label.toLowerCase()} chat history is available in this record.`;
+    if (!("judge_history" in record)) return "This results file was created before judge conversations were saved.";
+    if (record.judge_needed === false) return "The judge was not called: the defense and prosecution agreed.";
+    return "No judge conversation was saved for this evaluation.";
   }
 
   function messageRole(message) {
@@ -494,7 +733,7 @@ button{cursor:pointer}
     $("historySubtitle").textContent = `${label} · ${history.length} message(s)`;
 
     if (!history.length) {
-      $("historyBody").innerHTML = `<div class="no-history">No ${label.toLowerCase()} chat history is available in this record.</div>`;
+      $("historyBody").innerHTML = `<div class="no-history">${esc(emptyHistoryMessage(record, label))}</div>`;
       return;
     }
 
@@ -511,7 +750,9 @@ button{cursor:pointer}
           <span class="role">${esc(role)}${name ? " · " + esc(name) : ""}</span>
           <span>#${index + 1}</span>
         </div>
-        <div class="message-content"><pre>${esc(content)}</pre></div>
+        ${styleRole === "assistant"
+          ? `<div class="message-content md">${renderMarkdown(content)}</div>`
+          : `<div class="message-content"><pre>${esc(content)}</pre></div>`}
         ${Object.keys(metadata).length ? `<details class="message-details"><summary>Message metadata</summary><pre>${esc(JSON.stringify(metadata, null, 2))}</pre></details>` : ""}
       </article>`;
     }).join("");
