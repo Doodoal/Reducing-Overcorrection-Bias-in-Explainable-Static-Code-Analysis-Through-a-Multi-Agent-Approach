@@ -1,0 +1,143 @@
+{
+  "alpha": 0.05,
+  "primary_test": "exact",
+  "confidence": 0.95,
+  "experiments": [
+    {
+      "name": "baseline",
+      "folder": "01_baseline",
+      "has_report": true,
+      "status": "stopped",
+      "error": "Batch stopped early: daily quota reached (rate limit (GenerateRequestsPerDayPerProjectPerModel-FreeTier, retry in 44326s)). Partial results are in out\\2026-11-18_14-03-44_human-eval_gemini-3.1-flash-lite_1-exp\\01_baseline",
+      "settings": {
+        "dataset": "human eval",
+        "flow": "Baseline flow",
+        "model": "gemini-3.1-flash-lite",
+        "defense_prompts": "Baseline",
+        "prosecution_prompts": "Baseline",
+        "judge_prompts": "Baseline"
+      },
+      "metrics": {
+        "evaluations": 328,
+        "successful": 191,
+        "skipped": 137,
+        "accuracy": 0.8952879581151832,
+        "precision": 0.9868421052631579,
+        "recall": 0.7978723404255319,
+        "f1": 0.8823529411764706,
+        "balanced_accuracy": 0.8937815310375082,
+        "mcc": 0.804413622213044,
+        "fnr": {
+          "rate": 0.20212765957446807,
+          "ci_lower": 0.13339481989218807,
+          "ci_upper": 0.2942506723666045,
+          "n": 94
+        },
+        "fpr": {
+          "rate": 0.010309278350515464,
+          "ci_lower": 0.0018221648082868483,
+          "ci_upper": 0.05610499024289902,
+          "n": 97
+        },
+        "defense_accuracy": 0.9214659685863874,
+        "prosecution_accuracy": 0.8795811518324608,
+        "judge_rate": 0.05235602094240838,
+        "runtime_seconds": 2250.758
+      }
+    }
+  ],
+  "workflow_hypotheses": {
+    "H1": {
+      "title": "H1: The workflow lowers the FNR",
+      "statement": "The agentic workflow has a lower false negative rate (FNR) than both the Defense agent and the Prosecution agent. FNR is the share of correct implementations that were wrongly flagged as buggy.",
+      "rate": "FNR",
+      "experiments": [
+        {
+          "experiment": "baseline",
+          "items": 94,
+          "workflow_rate": 0.20212765957446807,
+          "defense_rate": 0.14893617021276595,
+          "prosecution_rate": 0.23404255319148937,
+          "p_value": 1.0,
+          "adjusted_p": 1.0,
+          "posterior": 0.015625,
+          "underpowered": false,
+          "status": "NOT SUPPORTED"
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "Supported in 0 of 1 experiment(s)."
+    },
+    "H2": {
+      "title": "H2: The workflow lowers the FPR",
+      "statement": "The agentic workflow has a lower false positive rate (FPR) than both the Defense agent and the Prosecution agent. FPR is the share of buggy implementations that were wrongly accepted as correct.",
+      "rate": "FPR",
+      "experiments": [
+        {
+          "experiment": "baseline",
+          "items": 97,
+          "workflow_rate": 0.010309278350515464,
+          "defense_rate": 0.010309278350515464,
+          "prosecution_rate": 0.010309278350515464,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.5,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "Supported in 0 of 1 experiment(s)."
+    }
+  },
+  "factor_hypotheses": {
+    "H3": {
+      "title": "H3: Some flows have a lower FNR than others",
+      "statement": "Among experiments that differ only in their flow, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every flow.",
+      "rate": "FNR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H4": {
+      "title": "H4: Some models have a lower FNR than others",
+      "statement": "Among experiments that differ only in their model, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every model.",
+      "rate": "FNR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H5": {
+      "title": "H5: Some prompt sets have a lower FNR than others",
+      "statement": "Among experiments that differ only in their prompt set, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every prompt set.",
+      "rate": "FNR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H6": {
+      "title": "H6: Some flows have a lower FPR than others",
+      "statement": "Among experiments that differ only in their flow, the workflow's false positive rate (buggy code accepted as correct) is not the same for every flow.",
+      "rate": "FPR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H7": {
+      "title": "H7: Some models have a lower FPR than others",
+      "statement": "Among experiments that differ only in their model, the workflow's false positive rate (buggy code accepted as correct) is not the same for every model.",
+      "rate": "FPR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H8": {
+      "title": "H8: Some prompt sets have a lower FPR than others",
+      "statement": "Among experiments that differ only in their prompt set, the workflow's false positive rate (buggy code accepted as correct) is not the same for every prompt set.",
+      "rate": "FPR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    }
+  }
+}

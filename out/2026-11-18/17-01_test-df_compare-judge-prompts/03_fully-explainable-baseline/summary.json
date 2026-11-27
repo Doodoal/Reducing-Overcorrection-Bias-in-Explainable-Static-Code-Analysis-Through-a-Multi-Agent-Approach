@@ -1,0 +1,22 @@
+{
+    "run_name": "Fully explainable baseline",
+    "dataset": "test-df",
+    "test_case_count": 16,
+    "total_evaluations": 32,
+    "successful_evaluations": 32,
+    "skipped_evaluations": 0,
+    "max_workers": 4,
+    "max_in_flight": 8,
+    "max_attempts": 5,
+    "max_deferrals": 2,
+    "deferrals": 0,
+    "stopped_early": false,
+    "stop_reason": null,
+    "results_file": "out\\2026-11-18\\17-01_test-df_compare-judge-prompts\\03_fully-explainable-baseline\\results.jsonl",
+    "skipped_file": "out\\2026-11-18\\17-01_test-df_compare-judge-prompts\\03_fully-explainable-baseline\\skipped.jsonl",
+    "started_at": "2026-11-18T17:13:20-05:00",
+    "finished_at": "2026-11-18T17:21:07-05:00",
+    "total_runtime_seconds": 467.3,
+    "average_runtime_seconds": 51.261,
+    "cumulative_evaluation_runtime_seconds": 1640.368
+}

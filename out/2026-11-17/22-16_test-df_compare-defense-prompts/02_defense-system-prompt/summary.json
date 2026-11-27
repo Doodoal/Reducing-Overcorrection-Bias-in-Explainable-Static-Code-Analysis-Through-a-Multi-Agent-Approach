@@ -1,0 +1,18 @@
+{
+    "run_name": "defense-system-prompt",
+    "dataset": "test-df",
+    "test_case_count": 19,
+    "total_evaluations": 38,
+    "successful_evaluations": 38,
+    "skipped_evaluations": 0,
+    "max_workers": 2,
+    "max_in_flight": 4,
+    "max_attempts": 5,
+    "results_file": "out\\2026-11-17_22-16-29_test-df_gemini-3.5-flash-lite_vary-defense-prompts_2-exp\\02_defense-system-prompt\\results.jsonl",
+    "skipped_file": "out\\2026-11-17_22-16-29_test-df_gemini-3.5-flash-lite_vary-defense-prompts_2-exp\\02_defense-system-prompt\\skipped.jsonl",
+    "started_at": "2026-11-17T22:21:29-05:00",
+    "finished_at": "2026-11-17T22:27:33-05:00",
+    "total_runtime_seconds": 364.578,
+    "average_runtime_seconds": 19.083,
+    "cumulative_evaluation_runtime_seconds": 725.162
+}

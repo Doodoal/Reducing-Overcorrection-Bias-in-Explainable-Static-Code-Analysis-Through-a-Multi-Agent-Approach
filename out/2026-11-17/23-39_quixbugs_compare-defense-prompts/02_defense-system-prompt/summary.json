@@ -1,0 +1,22 @@
+{
+    "run_name": "defense-system-prompt",
+    "dataset": "quixbugs",
+    "test_case_count": 40,
+    "total_evaluations": 80,
+    "successful_evaluations": 80,
+    "skipped_evaluations": 0,
+    "max_workers": 4,
+    "max_in_flight": 8,
+    "max_attempts": 5,
+    "max_deferrals": 2,
+    "deferrals": 0,
+    "stopped_early": false,
+    "stop_reason": null,
+    "results_file": "out\\2026-11-17_23-39-32_quixbugs_gemini-3.1-flash-lite_vary-defense-prompts_2-exp\\02_defense-system-prompt\\results.jsonl",
+    "skipped_file": "out\\2026-11-17_23-39-32_quixbugs_gemini-3.1-flash-lite_vary-defense-prompts_2-exp\\02_defense-system-prompt\\skipped.jsonl",
+    "started_at": "2026-11-17T23:57:30-05:00",
+    "finished_at": "2026-11-18T00:10:38-05:00",
+    "total_runtime_seconds": 787.49,
+    "average_runtime_seconds": 39.157,
+    "cumulative_evaluation_runtime_seconds": 3132.528
+}

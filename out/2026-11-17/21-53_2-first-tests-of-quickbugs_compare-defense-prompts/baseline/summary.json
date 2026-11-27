@@ -1,0 +1,18 @@
+{
+    "run_name": "baseline",
+    "dataset": "2 first tests of quickbugs",
+    "test_case_count": 2,
+    "total_evaluations": 4,
+    "successful_evaluations": 4,
+    "skipped_evaluations": 0,
+    "max_workers": 5,
+    "max_in_flight": 10,
+    "max_attempts": 5,
+    "results_file": "out\\experiments_2026-11-17_21-53-34\\baseline\\results.jsonl",
+    "skipped_file": "out\\experiments_2026-11-17_21-53-34\\baseline\\skipped.jsonl",
+    "started_at": "2026-11-17T21:53:35-05:00",
+    "finished_at": "2026-11-17T21:53:39-05:00",
+    "total_runtime_seconds": 4.544,
+    "average_runtime_seconds": 3.376,
+    "cumulative_evaluation_runtime_seconds": 13.502
+}

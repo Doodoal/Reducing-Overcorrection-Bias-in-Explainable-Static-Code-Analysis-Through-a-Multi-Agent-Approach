@@ -24,8 +24,6 @@ logs/
 *.log
 
 # Large experiment artifacts
-*.json
-*.jsonl
 *.csv
 *.pkl
 

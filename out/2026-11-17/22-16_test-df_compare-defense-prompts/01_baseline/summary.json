@@ -1,0 +1,18 @@
+{
+    "run_name": "baseline",
+    "dataset": "test-df",
+    "test_case_count": 19,
+    "total_evaluations": 38,
+    "successful_evaluations": 35,
+    "skipped_evaluations": 3,
+    "max_workers": 2,
+    "max_in_flight": 4,
+    "max_attempts": 5,
+    "results_file": "out\\2026-11-17_22-16-29_test-df_gemini-3.5-flash-lite_vary-defense-prompts_2-exp\\01_baseline\\results.jsonl",
+    "skipped_file": "out\\2026-11-17_22-16-29_test-df_gemini-3.5-flash-lite_vary-defense-prompts_2-exp\\01_baseline\\skipped.jsonl",
+    "started_at": "2026-11-17T22:16:29-05:00",
+    "finished_at": "2026-11-17T22:21:28-05:00",
+    "total_runtime_seconds": 299.602,
+    "average_runtime_seconds": 15.339,
+    "cumulative_evaluation_runtime_seconds": 582.865
+}

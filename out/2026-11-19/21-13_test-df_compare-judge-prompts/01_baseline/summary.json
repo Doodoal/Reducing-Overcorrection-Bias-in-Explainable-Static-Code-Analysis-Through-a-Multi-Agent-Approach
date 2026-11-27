@@ -1,0 +1,22 @@
+{
+    "run_name": "Baseline",
+    "dataset": "test-df",
+    "test_case_count": 16,
+    "total_evaluations": 32,
+    "successful_evaluations": 32,
+    "skipped_evaluations": 0,
+    "max_workers": 4,
+    "max_in_flight": 8,
+    "max_attempts": 5,
+    "max_deferrals": 2,
+    "deferrals": 0,
+    "stopped_early": false,
+    "stop_reason": null,
+    "results_file": "out\\2026-11-19\\21-13_test-df_compare-judge-prompts\\01_baseline\\results.jsonl",
+    "skipped_file": "out\\2026-11-19\\21-13_test-df_compare-judge-prompts\\01_baseline\\skipped.jsonl",
+    "started_at": "2026-11-19T21:13:41-05:00",
+    "finished_at": "2026-11-19T21:18:11-05:00",
+    "total_runtime_seconds": 269.67,
+    "average_runtime_seconds": 33.372,
+    "cumulative_evaluation_runtime_seconds": 1067.895
+}

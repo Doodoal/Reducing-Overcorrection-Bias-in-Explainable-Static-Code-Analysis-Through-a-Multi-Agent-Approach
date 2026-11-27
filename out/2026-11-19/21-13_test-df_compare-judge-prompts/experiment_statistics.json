@@ -1,0 +1,457 @@
+{
+  "alpha": 0.05,
+  "primary_test": "exact",
+  "confidence": 0.95,
+  "experiments": [
+    {
+      "name": "Baseline",
+      "folder": "01_baseline",
+      "has_report": true,
+      "status": "done",
+      "error": null,
+      "settings": {
+        "dataset": "test-df",
+        "flow": "Baseline flow",
+        "model": "gemini-3.5-flash-lite",
+        "defense_prompts": "Baseline",
+        "prosecution_prompts": "Baseline",
+        "judge_prompts": "Baseline"
+      },
+      "metrics": {
+        "evaluations": 32,
+        "successful": 32,
+        "skipped": 0,
+        "accuracy": 0.875,
+        "precision": 0.9285714285714286,
+        "recall": 0.8125,
+        "f1": 0.8666666666666666,
+        "balanced_accuracy": 0.875,
+        "mcc": 0.7559289460184544,
+        "fnr": {
+          "rate": 0.1875,
+          "ci_lower": 0.06591599071428145,
+          "ci_upper": 0.4300888096197414,
+          "n": 16
+        },
+        "fpr": {
+          "rate": 0.0625,
+          "ci_lower": 0.011119344764642547,
+          "ci_upper": 0.28328737570298934,
+          "n": 16
+        },
+        "defense_accuracy": 0.875,
+        "prosecution_accuracy": 0.75,
+        "judge_rate": 0.1875,
+        "runtime_seconds": 269.67
+      }
+    },
+    {
+      "name": "Baseline with detailed judgement",
+      "folder": "02_baseline-with-detailed-judgement",
+      "has_report": true,
+      "status": "done",
+      "error": null,
+      "settings": {
+        "dataset": "test-df",
+        "flow": "Baseline flow",
+        "model": "gemini-3.5-flash-lite",
+        "defense_prompts": "Baseline",
+        "prosecution_prompts": "Baseline",
+        "judge_prompts": "Baseline with Steps"
+      },
+      "metrics": {
+        "evaluations": 32,
+        "successful": 32,
+        "skipped": 0,
+        "accuracy": 0.9375,
+        "precision": 0.9375,
+        "recall": 0.9375,
+        "f1": 0.9375,
+        "balanced_accuracy": 0.9375,
+        "mcc": 0.875,
+        "fnr": {
+          "rate": 0.0625,
+          "ci_lower": 0.011119344764642547,
+          "ci_upper": 0.28328737570298934,
+          "n": 16
+        },
+        "fpr": {
+          "rate": 0.0625,
+          "ci_lower": 0.011119344764642547,
+          "ci_upper": 0.28328737570298934,
+          "n": 16
+        },
+        "defense_accuracy": 0.9375,
+        "prosecution_accuracy": 0.75,
+        "judge_rate": 0.25,
+        "runtime_seconds": 354.614
+      }
+    },
+    {
+      "name": "Fully explainable baseline",
+      "folder": "03_fully-explainable-baseline",
+      "has_report": true,
+      "status": "done",
+      "error": null,
+      "settings": {
+        "dataset": "test-df",
+        "flow": "Baseline flow",
+        "model": "gemini-3.5-flash-lite",
+        "defense_prompts": "Baseline",
+        "prosecution_prompts": "Baseline",
+        "judge_prompts": "Baseline"
+      },
+      "metrics": {
+        "evaluations": 32,
+        "successful": 32,
+        "skipped": 0,
+        "accuracy": 0.875,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "balanced_accuracy": 0.875,
+        "mcc": 0.75,
+        "fnr": {
+          "rate": 0.125,
+          "ci_lower": 0.03497748774324047,
+          "ci_upper": 0.36022827265758683,
+          "n": 16
+        },
+        "fpr": {
+          "rate": 0.125,
+          "ci_lower": 0.03497748774324047,
+          "ci_upper": 0.36022827265758683,
+          "n": 16
+        },
+        "defense_accuracy": 0.90625,
+        "prosecution_accuracy": 0.875,
+        "judge_rate": 0.09375,
+        "runtime_seconds": 251.446
+      }
+    },
+    {
+      "name": "Fully explainable baseline with detailed judgement",
+      "folder": "04_fully-explainable-baseline-with-detailed-judgement",
+      "has_report": true,
+      "status": "done",
+      "error": null,
+      "settings": {
+        "dataset": "test-df",
+        "flow": "Baseline flow",
+        "model": "gemini-3.5-flash-lite",
+        "defense_prompts": "Baseline",
+        "prosecution_prompts": "Baseline",
+        "judge_prompts": "Baseline with Steps"
+      },
+      "metrics": {
+        "evaluations": 32,
+        "successful": 32,
+        "skipped": 0,
+        "accuracy": 0.875,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "balanced_accuracy": 0.875,
+        "mcc": 0.75,
+        "fnr": {
+          "rate": 0.125,
+          "ci_lower": 0.03497748774324047,
+          "ci_upper": 0.36022827265758683,
+          "n": 16
+        },
+        "fpr": {
+          "rate": 0.125,
+          "ci_lower": 0.03497748774324047,
+          "ci_upper": 0.36022827265758683,
+          "n": 16
+        },
+        "defense_accuracy": 0.875,
+        "prosecution_accuracy": 0.84375,
+        "judge_rate": 0.03125,
+        "runtime_seconds": 237.896
+      }
+    }
+  ],
+  "workflow_hypotheses": {
+    "H1": {
+      "title": "H1: The workflow lowers the FNR",
+      "statement": "The agentic workflow has a lower false negative rate (FNR) than both the Defense agent and the Prosecution agent. FNR is the share of correct implementations that were wrongly flagged as buggy.",
+      "rate": "FNR",
+      "experiments": [
+        {
+          "experiment": "Baseline",
+          "items": 16,
+          "workflow_rate": 0.1875,
+          "defense_rate": 0.125,
+          "prosecution_rate": 0.25,
+          "p_value": 1.0,
+          "adjusted_p": 1.0,
+          "posterior": 0.25,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Baseline with detailed judgement",
+          "items": 16,
+          "workflow_rate": 0.0625,
+          "defense_rate": 0.0625,
+          "prosecution_rate": 0.25,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.5,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Fully explainable baseline",
+          "items": 16,
+          "workflow_rate": 0.125,
+          "defense_rate": 0.125,
+          "prosecution_rate": 0.0625,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.25,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Fully explainable baseline with detailed judgement",
+          "items": 16,
+          "workflow_rate": 0.125,
+          "defense_rate": 0.125,
+          "prosecution_rate": 0.125,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.5,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "Supported in 0 of 4 experiment(s)."
+    },
+    "H2": {
+      "title": "H2: The workflow lowers the FPR",
+      "statement": "The agentic workflow has a lower false positive rate (FPR) than both the Defense agent and the Prosecution agent. FPR is the share of buggy implementations that were wrongly accepted as correct.",
+      "rate": "FPR",
+      "experiments": [
+        {
+          "experiment": "Baseline",
+          "items": 16,
+          "workflow_rate": 0.0625,
+          "defense_rate": 0.125,
+          "prosecution_rate": 0.25,
+          "p_value": 0.5,
+          "adjusted_p": 1.0,
+          "posterior": 0.75,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Baseline with detailed judgement",
+          "items": 16,
+          "workflow_rate": 0.0625,
+          "defense_rate": 0.0625,
+          "prosecution_rate": 0.25,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.5,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Fully explainable baseline",
+          "items": 16,
+          "workflow_rate": 0.125,
+          "defense_rate": 0.0625,
+          "prosecution_rate": 0.1875,
+          "p_value": 1.0,
+          "adjusted_p": 1.0,
+          "posterior": 0.25,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        },
+        {
+          "experiment": "Fully explainable baseline with detailed judgement",
+          "items": 16,
+          "workflow_rate": 0.125,
+          "defense_rate": 0.125,
+          "prosecution_rate": 0.1875,
+          "p_value": null,
+          "adjusted_p": null,
+          "posterior": 0.5,
+          "underpowered": true,
+          "status": "NOT SUPPORTED"
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "Supported in 0 of 4 experiment(s)."
+    }
+  },
+  "factor_hypotheses": {
+    "H3": {
+      "title": "H3: Some flows have a lower FNR than others",
+      "statement": "Among experiments that differ only in their flow, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every flow.",
+      "rate": "FNR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H4": {
+      "title": "H4: Some models have a lower FNR than others",
+      "statement": "Among experiments that differ only in their model, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every model.",
+      "rate": "FNR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H5": {
+      "title": "H5: Some prompt sets have a lower FNR than others",
+      "statement": "Among experiments that differ only in their prompt set, the workflow's false negative rate (correct code flagged as buggy, i.e. over-correction) is not the same for every prompt set.",
+      "rate": "FNR",
+      "comparisons": [
+        {
+          "factor": "judge_prompts",
+          "items": 16,
+          "levels": [
+            {
+              "experiment": "Baseline",
+              "level": "Baseline",
+              "items": 16,
+              "errors": 3,
+              "rate": 0.1875,
+              "ci_lower": 0.06591599071428145,
+              "ci_upper": 0.4300888096197414
+            },
+            {
+              "experiment": "Baseline with detailed judgement",
+              "level": "Baseline with Steps",
+              "items": 16,
+              "errors": 1,
+              "rate": 0.0625,
+              "ci_lower": 0.011119344764642547,
+              "ci_upper": 0.28328737570298934
+            }
+          ],
+          "omnibus": {
+            "test": "McNemar (exact, two-sided)",
+            "statistic": null,
+            "p_value": 0.5,
+            "small_sample": false,
+            "informative_items": 2,
+            "adjusted_p": 1.0
+          },
+          "pairwise": [
+            {
+              "a": "Baseline",
+              "b": "Baseline with Steps",
+              "rate_a": 0.1875,
+              "rate_b": 0.0625,
+              "only_a_erred": 2,
+              "only_b_erred": 0,
+              "difference": 0.125,
+              "ci_lower": -0.10397820838466695,
+              "ci_upper": 0.362351887948485,
+              "p_exact": 0.5,
+              "p_mid": 0.25,
+              "adjusted_p": 0.5
+            }
+          ],
+          "lowest": "Baseline with Steps",
+          "fixed": {
+            "dataset": "test-df",
+            "flow": "Baseline flow",
+            "model": "gemini-3.5-flash-lite",
+            "defense_prompts": "Baseline",
+            "prosecution_prompts": "Baseline"
+          },
+          "significant": false
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "1 comparison(s), none significant after correction."
+    },
+    "H6": {
+      "title": "H6: Some flows have a lower FPR than others",
+      "statement": "Among experiments that differ only in their flow, the workflow's false positive rate (buggy code accepted as correct) is not the same for every flow.",
+      "rate": "FPR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H7": {
+      "title": "H7: Some models have a lower FPR than others",
+      "statement": "Among experiments that differ only in their model, the workflow's false positive rate (buggy code accepted as correct) is not the same for every model.",
+      "rate": "FPR",
+      "comparisons": [],
+      "status": "NOT TESTABLE",
+      "summary": "No two experiments differ only in this factor. Add experiments that change it while keeping everything else fixed."
+    },
+    "H8": {
+      "title": "H8: Some prompt sets have a lower FPR than others",
+      "statement": "Among experiments that differ only in their prompt set, the workflow's false positive rate (buggy code accepted as correct) is not the same for every prompt set.",
+      "rate": "FPR",
+      "comparisons": [
+        {
+          "factor": "judge_prompts",
+          "items": 16,
+          "levels": [
+            {
+              "experiment": "Baseline",
+              "level": "Baseline",
+              "items": 16,
+              "errors": 1,
+              "rate": 0.0625,
+              "ci_lower": 0.011119344764642547,
+              "ci_upper": 0.28328737570298934
+            },
+            {
+              "experiment": "Baseline with detailed judgement",
+              "level": "Baseline with Steps",
+              "items": 16,
+              "errors": 1,
+              "rate": 0.0625,
+              "ci_lower": 0.011119344764642547,
+              "ci_upper": 0.28328737570298934
+            }
+          ],
+          "omnibus": {
+            "test": "McNemar (exact, two-sided)",
+            "statistic": null,
+            "p_value": 1.0,
+            "small_sample": false,
+            "informative_items": 2,
+            "adjusted_p": 1.0
+          },
+          "pairwise": [
+            {
+              "a": "Baseline",
+              "b": "Baseline with Steps",
+              "rate_a": 0.0625,
+              "rate_b": 0.0625,
+              "only_a_erred": 1,
+              "only_b_erred": 1,
+              "difference": 0.0,
+              "ci_lower": -0.22999912392529437,
+              "ci_upper": 0.22999912392529437,
+              "p_exact": 1.0,
+              "p_mid": 1.0,
+              "adjusted_p": 1.0
+            }
+          ],
+          "lowest": "Baseline",
+          "fixed": {
+            "dataset": "test-df",
+            "flow": "Baseline flow",
+            "model": "gemini-3.5-flash-lite",
+            "defense_prompts": "Baseline",
+            "prosecution_prompts": "Baseline"
+          },
+          "significant": false
+        }
+      ],
+      "status": "NOT SUPPORTED",
+      "summary": "1 comparison(s), none significant after correction."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+    "name": "Baseline",
+    "dataset": "test-df",
+    "flow": "Baseline flow",
+    "models": {
+        "defense": "gemini-3.5-flash-lite",
+        "prosecution": "gemini-3.5-flash-lite",
+        "judge": "gemini-3.5-flash-lite"
+    },
+    "providers": {
+        "defense": "google_genai",
+        "prosecution": "google_genai",
+        "judge": "google_genai"
+    },
+    "prompts": {
+        "defense": "Baseline",
+        "prosecution": "Baseline",
+        "judge": "Baseline"
+    },
+    "agents": {
+        "defense": "DefenseAgent",
+        "prosecution": "ProsecutionAgent",
+        "judge": "JudgeAgent"
+    },
+    "status": "stopped",
+    "error": "Batch stopped early: daily quota reached (rate limit (GenerateRequestsPerDayPerProjectPerModel-FreeTier, retry in 2877s)). Partial results are in out\\2026-11-19\\02-11_test-df_compare-judge-prompts\\01_baseline"
+}

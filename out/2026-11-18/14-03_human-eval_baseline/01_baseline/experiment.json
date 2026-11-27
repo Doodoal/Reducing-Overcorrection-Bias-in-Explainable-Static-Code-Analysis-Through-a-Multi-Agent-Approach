@@ -1,0 +1,27 @@
+{
+    "name": "baseline",
+    "dataset": "human eval",
+    "flow": "Baseline flow",
+    "models": {
+        "defense": "gemini-3.1-flash-lite",
+        "prosecution": "gemini-3.1-flash-lite",
+        "judge": "gemini-3.1-flash-lite"
+    },
+    "providers": {
+        "defense": "google_genai",
+        "prosecution": "google_genai",
+        "judge": "google_genai"
+    },
+    "prompts": {
+        "defense": "Baseline",
+        "prosecution": "Baseline",
+        "judge": "Baseline"
+    },
+    "agents": {
+        "defense": "DefenseAgent",
+        "prosecution": "ProsecutionAgent",
+        "judge": "JudgeAgent"
+    },
+    "status": "stopped",
+    "error": "Batch stopped early: daily quota reached (rate limit (GenerateRequestsPerDayPerProjectPerModel-FreeTier, retry in 44326s)). Partial results are in out\\2026-11-18_14-03-44_human-eval_gemini-3.1-flash-lite_1-exp\\01_baseline"
+}

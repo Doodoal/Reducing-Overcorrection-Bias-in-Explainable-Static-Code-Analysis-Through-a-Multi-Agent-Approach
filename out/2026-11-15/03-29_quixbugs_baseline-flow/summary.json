@@ -1,0 +1,17 @@
+{
+    "dataset": "quixbugs",
+    "test_case_count": 40,
+    "total_evaluations": 80,
+    "successful_evaluations": 80,
+    "skipped_evaluations": 0,
+    "max_workers": 4,
+    "max_in_flight": 8,
+    "max_attempts": 3,
+    "results_file": "out\\2026-11-15_03-29-47_845748\\results.jsonl",
+    "skipped_file": "out\\2026-11-15_03-29-47_845748\\skipped.jsonl",
+    "started_at": "2026-11-15T03:29:47-05:00",
+    "finished_at": "2026-11-15T03:39:21-05:00",
+    "total_runtime_seconds": 573.897,
+    "average_runtime_seconds": 25.284,
+    "cumulative_evaluation_runtime_seconds": 2022.735
+}
