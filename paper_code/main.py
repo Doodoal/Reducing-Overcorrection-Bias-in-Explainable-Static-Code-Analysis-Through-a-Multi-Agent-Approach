@@ -41,11 +41,7 @@ from utils import construct_prompt, load_data, parse_response, save_json
 
 
 DEFAULT_MODELS = [
-    "gpt-4o",
-    "gemini-2.0-flash",
-    "claude-haiku-4-5",
-    "meta-llama/llama-3.1-8b-instruct",
-    "mistralai/mistral-small-3.2-24b-instruct",
+    "gemini-3.1-flash-lite"
 ]
 
 DEFAULT_PROMPT_MODES = ["direct", "direct_explain", "full"]

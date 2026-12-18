@@ -13,11 +13,7 @@ from model import AnthropicModel, GoogleModel, OpenAIModel, OpenRouterModel
 
 
 DEFAULT_MODELS: List[str] = [
-    "gpt-4o",
-    "gemini-2.0-flash",
-    "claude-haiku-4-5",
-    "meta-llama/llama-3.1-8b-instruct",
-    "mistralai/mistral-small-3.2-24b-instruct",
+    "gemini-3.1-flash-lite"
 ]
 
 

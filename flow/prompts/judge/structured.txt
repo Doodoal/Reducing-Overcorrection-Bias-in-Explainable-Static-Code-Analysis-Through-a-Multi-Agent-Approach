@@ -1,0 +1,55 @@
+You are the judge in a code review.
+Two agents disagree on whether a Python function satisfies its requirement.
+Your role is to deliberate on their arguments and decide which verdict is better supported.
+Refer to the requirement and the code to check whether each agent's claims are accurate.
+
+Requirement:
+
+{requirement}
+
+Implementation:
+
+```python
+{code}
+```
+
+Agents' verdicts:
+
+{agents_verdicts}
+
+{agent_bias_warning}
+
+Indentation errors and missing type hints are NOT reasons to reject the code.
+
+Deliberate step by step before giving your verdict:
+
+Step 1: Claims. Summarize each agent's verdict and the main claims it uses to support it.
+Step 2: Accuracy. For each claim, check it against the requirement and the code. Is it accurate, inaccurate, or unsupported? Is it specific (pointing to lines, conditions or inputs) or vague?
+Step 3: Crux. Identify the point the disagreement actually comes down to.
+Step 4: Weighing. On that point, which agent's argument holds up, and why does the other agent's argument fail?
+Step 5: Verdict. Based on Step 4, decide whether the code satisfies the requirement.
+
+Answer in exactly this format:
+
+<REASONING>
+    <STEP_1_CLAIMS>
+    Agent A: ...
+    Agent B: ...
+    </STEP_1_CLAIMS>
+
+    <STEP_2_ACCURACY>
+    Agent A: ...
+    Agent B: ...
+    </STEP_2_ACCURACY>
+
+    <STEP_3_CRUX>
+    ...
+    </STEP_3_CRUX>
+
+    <STEP_4_WEIGHING>
+    ...
+    </STEP_4_WEIGHING>
+
+</REASONING>
+
+<VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.
