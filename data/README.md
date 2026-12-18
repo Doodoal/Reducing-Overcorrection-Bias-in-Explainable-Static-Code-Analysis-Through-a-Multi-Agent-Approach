@@ -4,15 +4,15 @@ Our project uses a dataset built by combining three benchmarks (HumanEval, MBPP,
 
 For our different experiments, this combined dataset is split into two datasets:
 
-- `dev` (35% split): A smaller subset used for quick iterations between prompts combinations. Used to select the final flow candidate that will be tested in our study.
-- `test` (65% split): A larger subset, for increased statistical power and a more thorough data analysis. Used to test our final flow candidate.
+- `dev` (30% split): A smaller subset used for quick iterations between prompts combinations. Used to select the final flow candidate that will be tested in our study.
+- `test` (70% split): A larger subset, for increased statistical power and a more thorough data analysis. Used to test our final flow candidate.
 
 Each row of the dataset is a coding task with two solutions: a correct one, and a buggy one. That means that one task row contains in reality two classification tests.
 
 | | Full | Dev | Test |
 |---|---:|---:|---:|
-| Number of tasks `(N_task)` | 734| 257 | 477 | 
-| Number of tests `(N = N_task * 2)` | 1468 | 514| 954 |
+| Number of tasks `(N_task)` | 734| 220 | 514 | 
+| Number of tests `(N = N_task * 2)` | 1468 | 440| 1028 |
 
 
 See [Summary Statistics](#summary-statistics) for more detailed summaries.
@@ -22,7 +22,7 @@ See [Summary Statistics](#summary-statistics) for more detailed summaries.
 | File | Contents |
 |---|---|
 | `raw/humaneval.jsonl`, `raw/mbpp.jsonl`, `raw/quixbugs.jsonl` | Source datasets|
-| `config.py` | `DEV_PERCENTAGE` (0.35), `SEED` (42), `DATASETS` (sources to include) |
+| `config.py` | `DEV_PERCENTAGE` (0.3), `SEED` (42), `DATASETS` (sources to include) |
 | `split.py` | Builds the combined dataset and the split |
 | `processed/full_dataset.jsonl` | All sources combined, exact duplicates removed |
 | `processed/dev.jsonl` / `processed/test.jsonl` | The split of `full_dataset.jsonl` |
@@ -44,7 +44,7 @@ Each row has the fields of the raw files (`task_id`, `prompt`, `canonical_soluti
 
 1. Exact duplicates are removed within each source. Two rows are duplicates if every field except `task_id` matches. The first one is kept.
 2. The remaining rows are combined into `full_dataset.jsonl`.
-3. 35% of the rows go to dev. The split is stratified by (`source_dataset`, `bug_type`), so dev and test have the same mix. It is reproducible with `SEED`. The percentage of rows attributed to dev can be modified in `config.py`
+3. 30% of the rows go to dev. The split is stratified by (`source_dataset`, `bug_type`), so dev and test have the same mix. It is reproducible with `SEED`. The percentage of rows attributed to dev can be modified in `config.py`
 
 ## Summary statistics 
 
@@ -53,8 +53,8 @@ Each row has the fields of the raw files (`task_id`, `prompt`, `canonical_soluti
 | Rows in raw file | 164 | 533 | 40 | **737** |
 | Exact duplicates removed | 0 | 3 | 0 | **3** |
 | Rows in `full_dataset.jsonl` | 164 | 530 | 40 | **734** |
-| Dev | 58 | 186 | 13 | **257** |
-| Test | 106 | 344 | 27 | **477** |
+| Dev | 50 | 159 | 11 | **220** |
+| Test | 114 | 371 | 29 | **514** |
 
 ### Bug types
 
@@ -79,19 +79,19 @@ Each row has the fields of the raw files (`task_id`, `prompt`, `canonical_soluti
 
 | Source | `bug_type` | Dev | Test |
 |---|---|---:|---:|
-| HumanEval | excess logic | 12 | 22 |
+| HumanEval | excess logic | 10 | 24 |
 | | function misuse | 2 | 4 |
-| | missing logic | 12 | 21 |
-| | operator misuse | 9 | 16 |
-| | value misuse | 15 | 29 |
-| | variable misuse | 8 | 14 |
-| MBPP | missing logic | 43 | 79 |
-| | operator misuse | 46 | 85 |
-| | value misuse | 50 | 94 |
-| | variable misuse | 47 | 86 |
+| | missing logic | 10 | 23 |
+| | operator misuse | 8 | 17 |
+| | value misuse | 13 | 31 |
+| | variable misuse | 7 | 15 |
+| MBPP | missing logic | 37 | 85 |
+| | operator misuse | 39 | 92 |
+| | value misuse | 43 | 101 |
+| | variable misuse | 40 | 93 |
 | QuixBugs | excess logic | 0 | 1 |
 | | function misuse | 0 | 1 |
-| | missing logic | 5 | 10 |
-| | operator misuse | 4 | 6 |
+| | missing logic | 4 | 11 |
+| | operator misuse | 3 | 7 |
 | | value misuse | 2 | 4 |
 | | variable misuse | 2 | 5 |

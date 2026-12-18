@@ -5,7 +5,7 @@ from flow.agents.model import Model
 class DefenseAgent(Agent):
     type = "defense"
 
-    def __init__(self, model: Model, prompt: str = "adjusted_baseline", explain_prompt: str = "explanation", verbose: bool = False):
+    def __init__(self, model: Model, prompt: str = "baseline", explain_prompt: str = "explanation", verbose: bool = False):
         super().__init__(model, prompt, verbose)
         self.explain_prompt = explain_prompt  # file name in prompts/defense/follow_up, without ".txt"
 

@@ -12,11 +12,16 @@ Step 1: Conformance Check
 
 Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
 
-Answer only with YES or NO.
+Answer only with <VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.
+
 
 Step 2: Justification
 
-If your answer was NO, explain why the code does not meet the requirement.
-
+Answer using this format:
+<REASONING>
+Explain why the code does or does not meet the requirement.
 Be specific and refer to particular lines, conditions, or behaviors.
+</REASONING>
+
+
     

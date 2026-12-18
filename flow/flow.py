@@ -8,14 +8,14 @@
    the two explanations to reach the final verdict.
 
 Usage:
-    config = FlowConfig(model=GEMINI, judge_prompt="structured", awareness=True)
+    config = FlowConfig(model=GEMINI, judge_prompt="structured_reasoning", awareness=True)
     result = Flow(requirement, code, expected_verdict=False, config=config, verbose=True).run()
 
 Run from the project root to try it on one dev task:
     python -m flow.flow
 """
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 
 from flow.agents.agent import yes_no
 from flow.agents.defense import DefenseAgent
@@ -29,15 +29,15 @@ class FlowConfig:
     """The settings of a flow, shared by every evaluation of an experiment."""
 
     model: Model = GEMINI
-    defense_prompt: str = "adjusted_baseline"
+    defense_prompt: str = "baseline"
     defense_explain_prompt: str = "explanation"  # in prompts/defense/follow_up
-    prosecution_prompt: str = "adjusted_baseline"
+    prosecution_prompt: str = "baseline"
     judge_prompt: str = "direct_qa"
     order: str = "defense_first"  # or "prosecution_first": which agent the judge sees as Agent A
     awareness: bool = False  # warn the judge about the prosecution's bias
 
     def to_dict(self) -> dict:
-        settings = asdict(self)
+        settings = {f.name: getattr(self, f.name) for f in fields(self)}
         settings["model"] = f"{self.model.provider}/{self.model.model_name}"
         return settings
 

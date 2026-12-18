@@ -1,0 +1,28 @@
+Below is a requirement for a Python function, followed by an implementation to be checked against it.
+
+Requirement:
+
+{requirement}
+
+Implementation:
+
+```python
+{code}
+```
+
+Do not penalize indentation errors or the absence of type hints.
+
+Evaluate the code the way a tester would. Come up with a set of inputs that exercise the requirement, including:
+- typical, representative inputs
+- edge cases such as empty inputs, single elements, zero, negative numbers, boundary values, duplicates, or None where relevant
+- any special cases the requirement explicitly mentions
+
+For each input, work out the output the requirement expects, then mentally execute the code and determine what it actually returns. Let these results determine your verdict.
+
+Respond in this format:
+<REASONING>
+The inputs you considered, with the expected and actual output for each.
+If the code fails, give at least one concrete input on which it produces the wrong result.
+If it passes, explain why the edge cases are handled correctly.
+</REASONING>
+<VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.

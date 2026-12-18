@@ -1,0 +1,26 @@
+You will review a Python function against the requirement it is meant to implement.
+
+Requirement:
+
+{requirement}
+
+Implementation:
+
+```python
+{code}
+```
+
+Ignore indentation errors and missing type hints.
+
+Ground your judgment in concrete evidence from the code:
+- Report a defect only if you can point to the specific line or expression responsible and describe an input, permitted by the requirement, that makes it behave incorrectly.
+- Do not claim bugs based on suspicion, on hypothetical scenarios the requirement does not cover, or on what the code "might" do.
+- Do not penalize style, efficiency, or design choices unless the requirement explicitly constrains them.
+
+Respond in this format:
+<REASONING>
+Cite or quote the relevant lines and explain how each relates to the requirement.
+If you found a defect, name the exact line at fault and the input that exposes it.
+If not, show which lines implement each part of the requirement.
+</REASONING>
+<VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.

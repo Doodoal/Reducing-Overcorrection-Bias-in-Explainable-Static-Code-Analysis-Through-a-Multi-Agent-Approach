@@ -7,5 +7,5 @@ class ProsecutionAgent(Agent):
 
     type = "prosecution"
 
-    def __init__(self, model: Model, prompt: str = "adjusted_baseline", verbose: bool = False):
+    def __init__(self, model: Model, prompt: str = "baseline", verbose: bool = False):
         super().__init__(model, prompt, verbose)

@@ -1,0 +1,103 @@
+{
+  "mbpp/Python/501::buggy": [
+    "D-baseline__P-baseline__J-direct_qa__prosecution_first__aware",
+    "D-baseline__P-baseline__J-direct_qa__prosecution_first__unaware",
+    "D-baseline__P-baseline__J-direct_qa__defense_first__unaware",
+    "D-baseline__P-baseline__J-direct_qa__defense_first__aware",
+    "D-baseline__P-baseline__J-structured_reasoning__prosecution_first__unaware",
+    "D-baseline__P-baseline__J-structured_reasoning__defense_first__unaware",
+    "D-baseline__P-baseline__J-structured_reasoning__defense_first__aware"
+  ],
+  "humaneval/Python/129::buggy": [
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__aware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__aware",
+    "D-baseline__P-structured_reasoning__J-structured_reasoning__defense_first__unaware"
+  ],
+  "mbpp/Python/286::canonical": [
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__aware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__aware",
+    "D-baseline__P-structured_reasoning__J-structured_reasoning__defense_first__unaware"
+  ],
+  "mbpp/Python/2::canonical": [
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__aware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__aware",
+    "D-baseline__P-structured_reasoning__J-structured_reasoning__defense_first__unaware"
+  ],
+  "mbpp/Python/464::canonical": [
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__defense_first__aware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__unaware",
+    "D-baseline__P-structured_reasoning__J-direct_qa__prosecution_first__aware",
+    "D-baseline__P-structured_reasoning__J-structured_reasoning__defense_first__unaware"
+  ],
+  "humaneval/Python/118::canonical": [
+    "D-baseline__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-baseline__P-evidence_based__J-structured_reasoning__defense_first__aware"
+  ],
+  "mbpp/Python/21::canonical": [
+    "D-baseline__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-baseline__P-evidence_based__J-structured_reasoning__defense_first__aware"
+  ],
+  "mbpp/Python/149::canonical": [
+    "D-baseline__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-baseline__P-evidence_based__J-structured_reasoning__defense_first__aware"
+  ],
+  "humaneval/Python/99::canonical": [
+    "D-baseline__P-test_oriented__J-structured_reasoning__prosecution_first__unaware",
+    "D-evidence_based__P-test_oriented__J-direct_qa__defense_first__aware",
+    "D-evidence_based__P-test_oriented__J-direct_qa__prosecution_first__aware",
+    "D-evidence_based__P-test_oriented__J-structured_reasoning__defense_first__aware",
+    "D-test_oriented__P-test_oriented__J-structured_reasoning__defense_first__aware"
+  ],
+  "mbpp/Python/163::canonical": [
+    "D-evidence_based__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-evidence_based__P-evidence_based__J-direct_qa__defense_first__unaware",
+    "D-evidence_based__P-evidence_based__J-direct_qa__prosecution_first__aware",
+    "D-evidence_based__P-evidence_based__J-direct_qa__prosecution_first__unaware",
+    "D-evidence_based__P-structured_reasoning__J-direct_qa__prosecution_first__aware",
+    "D-evidence_based__P-evidence_based__J-structured_reasoning__defense_first__unaware",
+    "D-evidence_based__P-structured_reasoning__J-direct_qa__defense_first__unaware",
+    "D-evidence_based__P-evidence_based__J-structured_reasoning__defense_first__aware",
+    "D-evidence_based__P-structured_reasoning__J-direct_qa__prosecution_first__unaware"
+  ],
+  "mbpp/Python/88::buggy": [
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__unaware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__unaware"
+  ],
+  "humaneval/Python/158::canonical": [
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__aware",
+    "D-test_oriented__P-evidence_based__J-direct_qa__defense_first__unaware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__unaware",
+    "D-test_oriented__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__unaware"
+  ],
+  "humaneval/Python/102::canonical": [
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__aware",
+    "D-test_oriented__P-evidence_based__J-direct_qa__defense_first__unaware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__defense_first__unaware",
+    "D-test_oriented__P-evidence_based__J-direct_qa__defense_first__aware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__unaware",
+    "D-test_oriented__P-baseline__J-direct_qa__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-structured_reasoning__prosecution_first__aware",
+    "D-test_oriented__P-baseline__J-direct_qa__defense_first__unaware"
+  ]
+}

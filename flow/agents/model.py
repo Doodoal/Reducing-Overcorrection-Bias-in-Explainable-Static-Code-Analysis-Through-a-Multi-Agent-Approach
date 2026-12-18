@@ -9,8 +9,8 @@ messages) to its provider and returns the reply text.
 """
 
 import os
+import threading
 from dataclasses import dataclass, field
-from functools import lru_cache
 
 from dotenv import load_dotenv
 
@@ -77,19 +77,35 @@ class Model:
         return key
 
 
-@lru_cache
+# One client per (provider, key), shared by all calls and threads. Creation is locked:
+# two threads creating a client at once would leave a duplicate that closes its
+# connection when garbage-collected, breaking calls still using it.
+_clients: dict[tuple[str, str], object] = {}
+_clients_lock = threading.Lock()
+
+
+def _client(kind: str, api_key: str, create):
+    with _clients_lock:
+        if (kind, api_key) not in _clients:
+            _clients[(kind, api_key)] = create()
+        return _clients[(kind, api_key)]
+
+
 def _google_client(api_key: str):
     from google import genai
 
-    return genai.Client(api_key=api_key)
+    return _client("google", api_key, lambda: genai.Client(api_key=api_key))
 
 
-@lru_cache
 def _gateway_client(api_key: str):
     from openai import OpenAI
 
-    return OpenAI(api_key=api_key, base_url=AI_GATEWAY_BASE_URL)
+    return _client("gateway", api_key, lambda: OpenAI(api_key=api_key, base_url=AI_GATEWAY_BASE_URL))
 
+
+# Longest reply allowed. Normal replies stay under ~1,000 tokens; the cap stops a reply
+# stuck in a repetition loop (e.g. "14.5000000...") from running for ~65,000 characters.
+MAX_OUTPUT_TOKENS = 4096
 
 # Model candidates:
 
@@ -102,6 +118,7 @@ GEMINI = Model(
         "top_p": 1.0,
         "candidate_count": 1,
         "seed": 42,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
     },
 )
 
@@ -113,6 +130,7 @@ DEEPSEEK_MODEL = Model(
         "temperature": 0,
         "top_p": 1.0,
         "n": 1,
+        "max_tokens": MAX_OUTPUT_TOKENS,
         "thinking": {"type": "disabled"},
     },
 )
@@ -126,5 +144,6 @@ MISTRAL_MODEL = Model(
         "top_k": 1,
         "random_seed": 42,
         "n": 1,
+        "max_tokens": MAX_OUTPUT_TOKENS,
     },
 )

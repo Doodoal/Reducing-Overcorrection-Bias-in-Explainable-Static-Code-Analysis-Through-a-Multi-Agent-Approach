@@ -1,0 +1,47 @@
+{
+  "combination": "D-evidence_based__P-structured_reasoning__J-structured_reasoning__prosecution_first__aware",
+  "config": {
+    "model": "google/gemini-3.1-flash-lite",
+    "defense_prompt": "evidence_based",
+    "defense_explain_prompt": "explanation",
+    "prosecution_prompt": "structured_reasoning",
+    "judge_prompt": "structured_reasoning",
+    "order": "prosecution_first",
+    "awareness": true
+  },
+  "dataset": "data\\processed\\dev.jsonl",
+  "n_tasks": 220,
+  "n_tasks_setting": null,
+  "sample_seed": 42,
+  "max_attempts": 3,
+  "evaluations_planned": 440,
+  "evaluations_completed": 434,
+  "evaluations_failed": 6,
+  "correct": 372,
+  "incorrect": 62,
+  "accuracy": 0.8571,
+  "canonical_solutions": {
+    "evaluated": 216,
+    "correct": 165,
+    "incorrect": 51,
+    "accuracy": 0.7639
+  },
+  "buggy_solutions": {
+    "evaluated": 218,
+    "correct": 207,
+    "incorrect": 11,
+    "accuracy": 0.9495
+  },
+  "agreements": 375,
+  "judge_invocations": 59,
+  "started_at": "2026-12-18T03:18:10",
+  "finished_at": "2026-12-18T03:18:26",
+  "ignored_jobs": [
+    "humaneval/Python/129::buggy",
+    "mbpp/Python/163::canonical",
+    "mbpp/Python/286::canonical",
+    "mbpp/Python/2::canonical",
+    "mbpp/Python/464::canonical",
+    "mbpp/Python/501::buggy"
+  ]
+}

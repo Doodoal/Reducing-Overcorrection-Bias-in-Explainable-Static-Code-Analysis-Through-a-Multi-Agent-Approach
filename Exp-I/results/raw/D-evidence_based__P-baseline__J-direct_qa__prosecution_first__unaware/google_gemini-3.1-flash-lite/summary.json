@@ -1,0 +1,46 @@
+{
+  "combination": "D-evidence_based__P-baseline__J-direct_qa__prosecution_first__unaware",
+  "config": {
+    "model": "google/gemini-3.1-flash-lite",
+    "defense_prompt": "evidence_based",
+    "defense_explain_prompt": "explanation",
+    "prosecution_prompt": "baseline",
+    "judge_prompt": "direct_qa",
+    "order": "prosecution_first",
+    "awareness": false
+  },
+  "dataset": "data\\processed\\dev.jsonl",
+  "n_tasks": 220,
+  "n_tasks_setting": null,
+  "sample_seed": 42,
+  "max_attempts": 3,
+  "evaluations_planned": 440,
+  "evaluations_completed": 435,
+  "evaluations_failed": 5,
+  "correct": 332,
+  "incorrect": 103,
+  "accuracy": 0.7632,
+  "canonical_solutions": {
+    "evaluated": 217,
+    "correct": 128,
+    "incorrect": 89,
+    "accuracy": 0.5899
+  },
+  "buggy_solutions": {
+    "evaluated": 218,
+    "correct": 204,
+    "incorrect": 14,
+    "accuracy": 0.9358
+  },
+  "agreements": 406,
+  "judge_invocations": 29,
+  "started_at": "2026-12-18T03:16:29",
+  "finished_at": "2026-12-18T03:16:33",
+  "ignored_jobs": [
+    "humaneval/Python/129::buggy",
+    "mbpp/Python/286::canonical",
+    "mbpp/Python/2::canonical",
+    "mbpp/Python/464::canonical",
+    "mbpp/Python/501::buggy"
+  ]
+}

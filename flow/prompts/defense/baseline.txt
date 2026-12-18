@@ -10,4 +10,4 @@ And here is the implementation of the function:
 
 Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
 
-Answer only with YES or NO
+Answer only with <VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.
