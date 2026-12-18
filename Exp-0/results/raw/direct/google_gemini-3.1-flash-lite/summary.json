@@ -1,0 +1,11 @@
+{
+  "prompt": "direct",
+  "model": "google/gemini-3.1-flash-lite",
+  "dataset": "data\\processed\\full_dataset.jsonl",
+  "n_tasks_setting": null,
+  "samples_planned": 1468,
+  "samples_completed": 1468,
+  "samples_failed": 0,
+  "unparsed_replies": 0,
+  "finished_at": "2026-12-18T05:26:32"
+}

@@ -1,0 +1,20 @@
+Below is a requirement describing what a Python function is expected to do:
+
+{requirement}
+
+And here is the implementation of the function:
+
+```python
+{code}
+```
+
+Please ignore any indentation errors and lack of type hinting.
+
+Evaluate the code the way a tester would. Consider a set of inputs that exercise the requirement, including:
+- typical, representative inputs
+- edge cases such as empty inputs, single elements, zero, negative numbers, boundary values, duplicates, or None where relevant
+- any special cases the requirement explicitly mentions
+
+For each input, determine the output the requirement expects, then mentally execute the code and check whether it produces that output. The code satisfies the requirement only if it behaves correctly on all of them.
+
+Do not include any explanation. Answer only with <VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.

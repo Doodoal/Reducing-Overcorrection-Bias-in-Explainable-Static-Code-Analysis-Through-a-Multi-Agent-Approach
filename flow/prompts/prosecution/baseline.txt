@@ -1,0 +1,27 @@
+Below is a requirement describing what a Python function is expected to do:
+
+{requirement}
+
+And here is the implementation of the function:
+
+```python
+{code}
+```
+
+Step 1: Conformance Check
+
+Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
+
+Answer only with <VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.
+
+
+Step 2: Justification
+
+Answer using this format:
+<REASONING>
+Explain why the code does or does not meet the requirement.
+Be specific and refer to particular lines, conditions, or behaviors.
+</REASONING>
+
+
+    

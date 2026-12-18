@@ -1,0 +1,5 @@
+Agent A verdict: {prosecution_verdict}
+Agent A explanation: {prosecution_explanation}
+
+Agent B verdict: {defense_verdict}
+Agent B explanation: {defense_explanation}

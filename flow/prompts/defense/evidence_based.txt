@@ -1,0 +1,18 @@
+Below is a requirement describing what a Python function is expected to do:
+
+{requirement}
+
+And here is the implementation of the function:
+
+```python
+{code}
+```
+
+Please ignore any indentation errors and lack of type hinting.
+
+Decide whether the code satisfies the requirement, basing your judgment strictly on concrete evidence in the code:
+- Treat the code as defective only if you can identify a specific line or expression that causes incorrect behavior for an input the requirement permits.
+- Do not judge the code incorrect based on suspicion, on hypothetical scenarios the requirement does not cover, or on what the code "might" do.
+- Do not penalize style, efficiency, or design choices unless the requirement explicitly constrains them.
+
+Do not include any explanation. Answer only with <VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.

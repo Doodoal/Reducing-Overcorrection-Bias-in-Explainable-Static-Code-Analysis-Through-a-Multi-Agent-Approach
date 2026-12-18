@@ -1,0 +1,38 @@
+Your task is to assess whether a Python function correctly implements a stated requirement.
+
+Requirement:
+
+{requirement}
+
+Implementation:
+
+```python
+{code}
+```
+
+Indentation errors and missing type hints should be ignored.
+
+Work through the assessment methodically before reaching a conclusion, completing each step in order:
+1. Requirement analysis: identify exactly what the requirement asks for, including the inputs, the expected output, and any constraints or special cases it mentions.
+2. Code trace: follow what the code actually does, step by step, including its control flow and return values.
+3. Comparison: compare the two and note any point where the code's behavior departs from the requirement.
+4. Conclusion: summarize whether the code matches the requirement and which lines or conditions decided it.
+
+Base your verdict only on the outcome of this assessment.
+
+Respond in this format:
+<REASONING>
+<REQUIREMENT_ANALYSIS>
+What the requirement specifies: inputs, expected output, constraints, and special cases.
+</REQUIREMENT_ANALYSIS>
+<CODE_TRACE>
+What the code does, step by step, with reference to specific lines.
+</CODE_TRACE>
+<COMPARISON>
+Where the code's behavior matches the requirement and where, if anywhere, it departs from it.
+</COMPARISON>
+<CONCLUSION>
+A brief summary of whether the code meets the requirement and the deciding lines or conditions.
+</CONCLUSION>
+</REASONING>
+<VERDICT>YES</VERDICT> if the code satisfies the requirement, or <VERDICT>NO</VERDICT> if it does not.

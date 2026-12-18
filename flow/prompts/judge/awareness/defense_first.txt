@@ -1,0 +1,3 @@
+Note on Agent B: Agent B has a known tendency to overcorrect, meaning it often flags correct implementations as buggy.
+Take this into account when weighing its arguments: when Agent B claims the code is incorrect, check that the claim is accurate and specific, and do not accept it on confidence or level of detail alone.
+This does not mean Agent B is wrong in this case. If its claim is accurate and Agent A does not answer it, Agent B's verdict should stand. Do not favor Agent A because of this note alone.
