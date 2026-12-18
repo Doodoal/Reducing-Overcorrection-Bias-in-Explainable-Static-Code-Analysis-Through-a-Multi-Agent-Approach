@@ -11,7 +11,7 @@ load_dotenv()  # Load environment variables from .env file
 
 
 
-DATASET = TEST  # Change this to HUMAN_EVAL or MBPP to run on the full datasets
+DATASET = MBPP
 
 
 # Each Experiment is one configuration to evaluate. Change the dataset to

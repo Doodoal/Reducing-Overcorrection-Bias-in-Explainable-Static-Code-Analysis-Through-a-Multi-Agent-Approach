@@ -1,0 +1,39 @@
+{
+    "flow": {
+        "name": "Baseline flow",
+        "description": "This is the baseline flow, where the defense and prosecution agents evaluate the code in parallel, and if they disagree, a judge agent deliberates."
+    },
+    "dataset": "mbpp",
+    "test_case_pairs": 533,
+    "total_evaluations": 1066,
+    "workflow_graph": "flowchart TD\n    START --> defense_evaluation\n    START --> prosecution_evaluation\n    defense_evaluation --> evaluations_done\n    prosecution_evaluation --> evaluations_done\n    evaluations_done --> verdicts_comparison\n    verdicts_comparison -->|agreement| END\n    verdicts_comparison -->|disagreement| defense_explanation\n    defense_explanation --> judge_deliberation\n    judge_deliberation --> END",
+    "agents": {
+        "defense": {
+            "name": "Baseline",
+            "description": "Baseline defense agent, using the same prompt as the direct prompt in the paper.",
+            "provider": "google_genai",
+            "model": "gemini/gemini-3.1-flash-lite",
+            "system_prompt": null,
+            "base_prompt": "Below is a requirement describing what a Python function is expected to do:\n\n{requirement}\n\nAnd here is the implementation of the function:\n\n```python\n{code}\n```\n\nPlease ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?\n\nAnswer only with YES or NO.",
+            "explain_prompt": "Give a BRIEF explanation of your previous answer, referring to particular lines, conditions, or behaviors. If the code meets the requirement, explain why. If it does not, explain why not."
+        },
+        "prosecution": {
+            "name": "Baseline",
+            "description": "This is the baseline prosecution agent, using the same prompt as the direct+explain prompt in the paper.",
+            "provider": "google_genai",
+            "model": "gemini/gemini-3.1-flash-lite",
+            "system_prompt": null,
+            "base_prompt": "Below is a requirement describing what a Python function is expected to do:\n\n{requirement}\n\nAnd here is the implementation of the function:\n\n```python\n{code}\n```\n\nStep 1: Conformance Check\n\nPlease ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?\n\nAnswer only with YES or NO.\n\nStep 2: Justification\n\nIf your answer was NO, explain why the code does not meet the requirement.\n\nBe specific and refer to particular lines, conditions, or behaviors.",
+            "explain_prompt": null
+        },
+        "judge": {
+            "name": "Baseline",
+            "description": "Default judge agent. Defense and Prosecution agents are anonymous.",
+            "provider": "google_genai",
+            "model": "gemini/gemini-3.1-flash-lite",
+            "system_prompt": "You are a judge in a code review process. Two agents disagree on whether a piece of code meets a given requirement. (True means the code meets the requirement, False means it doesn't) Your task is to determine the final verdict based on their explanations and the code itself. ",
+            "base_prompt": "Below is the requirement describing what the discussed Python function is expected to do:\n\n{requirement}\n\nAnd here is the given implementation of the function:\n\n```python\n{code}\n```\n\nAgent A verdict: {defense_verdict}\nAgent A explanation: {defense_explanation}\n\nAgent B verdict: {prosecution_verdict}\nAgent B explanation: {prosecution_explanation}\n\nStep 1: Conformance Check\n\nPlease ignore any indentation error and lack of type hinting!\n\nGiven the explanation from the agents,as well as your own analysis of the code, does the code satisfy the requirement?\n\nAnswer only with YES or NO.\n\nStep 2: Justification\n\nExplain briefly your reasoning here. What did the loser agent miss? What did the winner agent get right? ",
+            "explain_prompt": null
+        }
+    }
+}
