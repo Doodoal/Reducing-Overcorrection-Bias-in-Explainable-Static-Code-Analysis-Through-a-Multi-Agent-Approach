@@ -1,0 +1,75 @@
+{
+  "mbpp/Python/240::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/87::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/196::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/411::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "humaneval/Python/6::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/27::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "humaneval/Python/70::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/355::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/328::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/393::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/316::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "quixbugs/Python/39::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "humaneval/Python/124::canonical": [
+    "run_01",
+    "run_02",
+    "run_03"
+  ],
+  "mbpp/Python/18::buggy": [
+    "run_01",
+    "run_03"
+  ],
+  "mbpp/Python/16::canonical": [
+    "run_02",
+    "run_03"
+  ]
+}

@@ -7,6 +7,9 @@ PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 
 _VERDICT = re.compile(r"<VERDICT>\s*(YES|NO)\s*</VERDICT>", re.IGNORECASE)
 _REASONING = re.compile(r"<REASONING>(.*?)</REASONING>", re.IGNORECASE | re.DOTALL)
+# Models sometimes open <REASONING> and never close it: the reasoning then runs up to the
+# verdict, or to the end of the reply.
+_UNCLOSED_REASONING = re.compile(r"<REASONING>(.*?)(?=<VERDICT>|\Z)", re.IGNORECASE | re.DOTALL)
 
 
 class ParsingError(ValueError):
@@ -27,9 +30,13 @@ def parse_verdict(response: str) -> bool:
 
 
 def parse_reasoning(response: str) -> str:
-    """The text inside <REASONING>...</REASONING>."""
-    match = _REASONING.search(response)
-    if not match:
+    """
+    The text inside <REASONING>...</REASONING>. When the closing tag is missing, the text
+    from <REASONING> up to <VERDICT> (or the end of the reply). A reply with a closing tag
+    is parsed exactly as before.
+    """
+    match = _REASONING.search(response) or _UNCLOSED_REASONING.search(response)
+    if not match or not match.group(1).strip():
         raise ParsingError("No <REASONING> tag found", response)
     return match.group(1).strip()
 

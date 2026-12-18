@@ -432,8 +432,8 @@ class ParseFailureRegistry:
             self.path.write_text(json.dumps(self.failures, indent=2), encoding="utf-8")
             newly_ignored = len(combinations) == self.limit
         if newly_ignored:
-            print(f"[IGNORED] {job_id}: replies could not be parsed in {self.limit} combinations; "
-                  "skipped by every combination from now on")
+            print(f"[IGNORED] {job_id}: replies could not be parsed in {self.limit} combinations or runs; "
+                  "skipped from now on")
 
     def is_ignored(self, job_id: str) -> bool:
         with self.lock:
@@ -489,11 +489,21 @@ def run_combination(
     run_info: dict,
     registry: ParseFailureRegistry | None = None,
     label: str = "",
+    max_parse_attempts: int | None = None,
+    retry_logged_failures: bool = True,
 ) -> dict:
     """
     Evaluate every job of one combination, skipping those already in results.jsonl and
     those the registry ignores. `label` prefixes this combination's console lines.
+
+    max_parse_attempts: attempts for a job whose reply cannot be parsed (default:
+    max_attempts). With deterministic decoding a retry returns the same reply, so 1
+    avoids useless calls; errors and rate limits keep their own retries.
+    retry_logged_failures: when resuming, retry the jobs failed.jsonl already lists as
+    failing to parse or ignored. If False they stay failed, and only jobs that failed
+    with another error (network, server) are retried.
     """
+    max_parse_attempts = max_parse_attempts or max_attempts
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / "results.jsonl"
     failed_path = out_dir / "failed.jsonl"
@@ -511,11 +521,16 @@ def run_combination(
         return True
 
     done = {record["job_id"] for record in read_jsonl(results_path)}
-    pending = [job for job in jobs if job.job_id not in done and keep(job)]
+    kept_failures = {} if retry_logged_failures else {
+        r["job_id"]: r for r in read_jsonl(failed_path)
+        if r.get("reason") in ("parsing", "ignored") and r["job_id"] not in done
+    }
+    pending = [job for job in jobs if job.job_id not in done and job.job_id not in kept_failures and keep(job)]
     errors: dict[str, str] = {}
     parse_failed: set[str] = set()
-    if done:
-        print(f"{label}  resuming: {len(done)} done, {len(pending)} left")
+    given_up: list[Job] = []  # parse failures out of attempts before max_attempts
+    if done or kept_failures:
+        print(f"{label}  resuming: {len(done)} done, {len(kept_failures)} already failed, {len(pending)} left")
 
     for attempt in range(1, max_attempts + 1):
         pending = [job for job in pending if keep(job)]
@@ -543,7 +558,10 @@ def run_combination(
                     parse_failed.discard(job.job_id)
                 errors[job.job_id] = traceback.format_exc()
                 with lock:
-                    failed.append(job)
+                    if isinstance(error, ParsingError) and attempt >= max_parse_attempts:
+                        given_up.append(job)
+                    else:
+                        failed.append(job)
                 print(f"{label}  [failed] {job.job_id} (attempt {attempt}): {short_error(error)}")
                 return
             record["attempt"] = attempt
@@ -563,6 +581,7 @@ def run_combination(
                 raise
         pending = failed
 
+    pending = pending + given_up
     # Jobs that still fail because of parsing count towards being ignored.
     if registry is not None:
         for job in pending:
@@ -573,13 +592,16 @@ def run_combination(
     pending = [job for job in pending if job.job_id not in ignored]
     records = [
         {"job_id": job.job_id, "reason": "parsing" if job.job_id in parse_failed else "error",
-         "attempts": max_attempts, "logged_at": now_iso(), "error": errors.get(job.job_id)}
+         "attempts": max_parse_attempts if job.job_id in parse_failed else max_attempts,
+         "logged_at": now_iso(), "error": errors.get(job.job_id)}
         for job in pending
     ] + [{"job_id": job_id, "reason": "ignored", "logged_at": now_iso()} for job_id in sorted(ignored)]
+    logged = {r["job_id"] for r in records}
+    records += [r for job_id, r in kept_failures.items() if job_id not in logged]
     if records:
         failed_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
         if pending:
-            print(f"{label}  {len(pending)} job(s) failed {max_attempts} times, logged to {failed_path}")
+            print(f"{label}  {len(pending)} job(s) failed, logged to {failed_path}")
     elif failed_path.exists():
         failed_path.unlink()
 
